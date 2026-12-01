@@ -1,0 +1,44 @@
+<UserControl x:Class="Kelvin.Ui.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28,0,28,24">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox x:Name="Autostart" Style="{StaticResource Switch}" AutomationProperties.Name="Windows ile başlat" Click="Autostart_Click">
+                        <StackPanel>
+                            <TextBlock Text="Windows ile başlat"/>
+                            <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Tepside sessizce açılır, yönetici izniyle (FPS için) ama her açılışta onay sormadan."/>
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox x:Name="Tray" Style="{StaticResource Switch}" AutomationProperties.Name="Kapatınca tepside çalışmaya devam et" Click="Tray_Click" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Kapatınca tepside çalışmaya devam et"/>
+                            <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Oyun profilleri, otomatik mod ve gösterge için gerekli. Pencere kapanınca neredeyse hiç kaynak kullanmaz."/>
+                        </StackPanel>
+                    </CheckBox>
+                    <TextBlock x:Name="Result" Style="{StaticResource Sub}" FontSize="12" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Ölçümler" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,2,0,10" Text="En düşük/en yüksek değerler Kelvin açıldığından beri tutulur."/>
+                    <Button Style="{StaticResource Btn}" Content="En düşük/yüksek değerleri sıfırla" Click="Reset_Click" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Hakkında" Style="{StaticResource CardTitle}"/>
+                    <TextBlock x:Name="About" Style="{StaticResource Sub}" Margin="0,4,0,10"/>
+                    <WrapPanel>
+                        <Button Style="{StaticResource Link}" Content="GitHub" Click="Github_Click" Margin="0,0,16,0"/>
+                        <Button Style="{StaticResource Link}" Content="Ayar klasörünü aç" Click="Folder_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,70 @@
+<UserControl x:Class="Kelvin.Ui.PowerPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Kelvin.Ui">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28,0,28,24">
+        <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Performans modu" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Sub}" Margin="0,2,0,12" Text="ASUS'un fan ve güç profilleri. Armoury Crate'teki modlarla aynı, ayar bilgisayarın kendisinde saklanır."/>
+                    <ui:ModePicker/>
+                    <CheckBox x:Name="SyncWin" Style="{StaticResource Switch}" AutomationProperties.Name="Windows güç modunu da değiştir" Margin="0,14,0,0" Click="SyncWin_Click">
+                        <StackPanel>
+                            <TextBlock Text="Windows güç modunu da değiştir"/>
+                            <TextBlock x:Name="WinModeText" Style="{StaticResource Sub}" FontSize="12"/>
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Windows güç planı" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Sub}" Margin="0,2,0,12" Text="Klasik güç planı. Yanlışlıkla 'Power saver' gibi bir planda kalmak oyunda işlemciyi kısabilir."/>
+                    <WrapPanel x:Name="PlanSeg"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Otomatik geçiş" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Sub}" Margin="0,2,0,12" Text="Şarj kablosu takılınca ya da çıkınca modu kendisi değiştirir. Oyun profili açıksa oyun kazanır."/>
+                    <TextBlock Text="Prize takılınca" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                    <WrapPanel x:Name="AcSeg"/>
+                    <TextBlock Text="Pile geçince" Style="{StaticResource Label}" Margin="0,8,0,6"/>
+                    <WrapPanel x:Name="BatSeg"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Pil şarj sınırı" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Sub}" Margin="0,2,0,12" Text="Laptop hep prizdeyse %80 sınırı pilin ömrünü yıllarca uzatır. Yolculuktan önce %100'e al."/>
+                    <WrapPanel x:Name="LimitSeg"/>
+                    <TextBlock x:Name="LimitResult" Style="{StaticResource Sub}" FontSize="12"/>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="CurveNote" Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Fan eğrisi" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Sub}" Margin="0,2,0,0" Text="Bu model elle fan eğrisi ayarını desteklemiyor (BIOS izin vermiyor). Fan hızını yukarıdaki mod belirler: en sessizi Sessiz, en serini Turbo."/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Armoury Crate arka planı" Style="{StaticResource CardTitle}"/>
+                    <TextBlock x:Name="SvcText" Style="{StaticResource Sub}" Margin="0,2,0,12"/>
+                    <WrapPanel>
+                        <Button x:Name="SvcStop" Style="{StaticResource Btn}" Content="Servisleri durdur" Click="SvcStop_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="SvcStart" Style="{StaticResource Btn}" Content="Geri aç" Click="SvcStart_Click"/>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,10,0,0"
+                               Text="Durdurunca Armoury Crate güncelleme yapmaz ve Kelvin'in modunu ezmez. Fn+F5 kısayolu çalışmayabilir; modu Kelvin'den ya da tepsi simgesinden değiştir. Kelvin'in kullandığı ASUS sürücüsüne dokunulmaz."/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,67 @@
+<UserControl x:Class="Kelvin.Ui.OverlayPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28,0,28,24">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="560"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,16,0">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Ne zaman görünsün" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,2,0,10" Text="Ctrl+Shift+O ile her an aç/kapat. Gösterge tıklamayı geçirir, oyunun önüne çıkmaz, oyuna hiçbir şey enjekte etmez."/>
+                        <WrapPanel x:Name="ModeSeg"/>
+                        <TextBlock x:Name="AdminNote" Style="{StaticResource Sub}" FontSize="12" Margin="0,6,0,0" Foreground="{StaticResource Warm}"
+                                   Text="FPS sayısı için Kelvin'e yönetici izni gerekli (sol alttaki bağlantı). İzin olmadan sıcaklıklar yine görünür."/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Köşe ve boyut" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
+                        <WrapPanel x:Name="CornerSeg"/>
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBlock x:Name="ScaleText" DockPanel.Dock="Right" Style="{StaticResource Num}" Width="48" TextAlignment="Right" VerticalAlignment="Center"/>
+                            <Slider x:Name="Scale" Style="{StaticResource Slide}" Minimum="0.7" Maximum="2" SmallChange="0.05" LargeChange="0.1" ValueChanged="Scale_ValueChanged" AutomationProperties.Name="Gösterge boyutu"/>
+                        </DockPanel>
+                        <CheckBox x:Name="Compact" Style="{StaticResource Switch}" Content="Tek satır (sadece FPS ve sıcaklıklar)" Click="Items_Click" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Gösterilenler" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
+                        <UniformGrid Columns="2">
+                            <CheckBox Style="{StaticResource Check}" Content="FPS" Tag="1" Click="Items_Click"/>
+                            <CheckBox Style="{StaticResource Check}" Content="%1 düşük FPS" Tag="2" Click="Items_Click"/>
+                            <CheckBox Style="{StaticResource Check}" Content="Kare süresi" Tag="4" Click="Items_Click"/>
+                            <CheckBox Style="{StaticResource Check}" Content="İşlemci" Tag="8" Click="Items_Click"/>
+                            <CheckBox Style="{StaticResource Check}" Content="Ekran kartı" Tag="16" Click="Items_Click"/>
+                            <CheckBox Style="{StaticResource Check}" Content="Ekran kartı hız ve güç" Tag="32" Click="Items_Click"/>
+                            <CheckBox Style="{StaticResource Check}" Content="Video bellek" Tag="64" Click="Items_Click"/>
+                            <CheckBox Style="{StaticResource Check}" Content="Bellek (RAM)" Tag="128" Click="Items_Click"/>
+                            <CheckBox Style="{StaticResource Check}" Content="Fan" Tag="256" Click="Items_Click"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border Grid.Column="1" Style="{StaticResource Card}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Önizleme" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,2,0,12" Text="Canlı değerler. Oyunda seçtiğin köşede durur."/>
+                    <Border CornerRadius="8" Padding="16" MinHeight="180" ClipToBounds="True">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2B4A5E" Offset="0"/>
+                                <GradientStop Color="#5E7A52" Offset="0.55"/>
+                                <GradientStop Color="#C9A36A" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top"><ContentControl x:Name="PreviewHost" Focusable="False"/></Viewbox>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

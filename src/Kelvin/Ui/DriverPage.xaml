@@ -1,0 +1,58 @@
+<UserControl x:Class="Kelvin.Ui.DriverPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28,0,28,24">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Kurulu" Style="{StaticResource Label}"/>
+                        <TextBlock x:Name="Installed" Style="{StaticResource Big}" FontSize="28" Text="—"/>
+                        <TextBlock x:Name="Gpu" Style="{StaticResource Sub}" FontSize="12"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="En yeni" Style="{StaticResource Label}"/>
+                        <TextBlock x:Name="Latest" Style="{StaticResource Big}" FontSize="28" Text="—"/>
+                        <TextBlock x:Name="LatestInfo" Style="{StaticResource Sub}" FontSize="12"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="Verdict" Style="{StaticResource CardTitle}" Text="Kontrol edilmedi"/>
+                    <TextBlock x:Name="VerdictSub" Style="{StaticResource Sub}" Margin="0,2,0,12" Text="Kelvin sürücüyü doğrudan NVIDIA'nın kendi indirme servisinden sorar. Hesap, uygulama ya da GeForce Experience gerekmez."/>
+                    <WrapPanel>
+                        <Button x:Name="CheckBtn" Style="{StaticResource Btn}" Content="Güncellemeyi kontrol et" Click="Check_Click" Margin="0,0,8,8"/>
+                        <Button x:Name="InstallBtn" Style="{StaticResource Primary}" Content="İndir ve kur" Click="Install_Click" Margin="0,0,8,8" Visibility="Collapsed"/>
+                        <Button x:Name="CancelBtn" Style="{StaticResource Btn}" Content="Vazgeç" Click="Cancel_Click" Margin="0,0,8,8" Visibility="Collapsed"/>
+                        <Button x:Name="NotesBtn" Style="{StaticResource Link}" Content="Sürüm notları" Click="Notes_Click" VerticalAlignment="Center" Margin="4,0,0,8" Visibility="Collapsed"/>
+                    </WrapPanel>
+                    <ProgressBar x:Name="Progress" Style="{StaticResource Bar}" Maximum="1" Margin="0,4,0,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="ProgressText" Style="{StaticResource Sub}" FontSize="12" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Seçenekler" Style="{StaticResource CardTitle}" Margin="0,0,0,6"/>
+                    <CheckBox x:Name="Studio" Style="{StaticResource Switch}" AutomationProperties.Name="Studio sürücüsü" Click="Studio_Click">
+                        <StackPanel>
+                            <TextBlock Text="Studio sürücüsü"/>
+                            <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Oyun yerine kararlılığa odaklı, daha seyrek çıkan sürüm. Oyun oynuyorsan kapalı kalsın."/>
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox x:Name="Clean" Style="{StaticResource Switch}" AutomationProperties.Name="Temiz kurulum" Margin="0,8,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Temiz kurulum"/>
+                            <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="NVIDIA ayarlarını sıfırlar (Kelvin'in oyun ayarları dahil). Sadece sorun varsa aç."/>
+                        </StackPanel>
+                    </CheckBox>
+                    <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,12,0,0"
+                               Text="Kurulum sessiz yapılır: ekran birkaç kez kararıp gelir, oyunları ve videoları önce kapat. İndirilen dosyanın NVIDIA imzası kontrol edilir; imzasızsa silinir ve kurulmaz. Kurulumdan sonra dosya silinir."/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
