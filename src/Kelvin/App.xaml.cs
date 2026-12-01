@@ -143,6 +143,23 @@ namespace Kelvin
             old.Close();
         }
 
+        /// <summary>A few seconds after a successful driver install: same rights, same page.</summary>
+        public void RestartAfterDriver()
+        {
+            Toast.Show("Sürücü kuruldu", "Kelvin yeni sürücüyle yeniden açılıyor");
+            var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            t.Tick += (s, e) =>
+            {
+                t.Stop();
+                string exe = Process.GetCurrentProcess().MainModule.FileName;
+                try { single?.ReleaseMutex(); } catch { }
+                single?.Dispose(); single = null;
+                try { Process.Start(new ProcessStartInfo(exe, (main != null ? "--page driver" : "--tray")) { UseShellExecute = false }); } catch { }
+                ExitApp();
+            };
+            t.Start();
+        }
+
         public void ExitApp()
         {
             if (core != null && core.Driver.State == Nv.DriverJob.St.Installing)

@@ -19,6 +19,8 @@ namespace Kelvin.Nv
         public DriverInfo Info { get; private set; }
         public string File { get; private set; }
         public bool Busy => State == St.Downloading || State == St.Installing;
+        public string Phase { get; private set; } = "";
+        public DateTime InstallStarted { get; private set; }
         public event Action Changed;
 
         CancellationTokenSource cts;
@@ -60,12 +62,17 @@ namespace Kelvin.Nv
         {
             if (Busy || File == null || !System.IO.File.Exists(File)) return;
             var file = File;
+            Phase = "İmza kontrol ediliyor";
+            InstallStarted = DateTime.Now;
             Set(St.Installing, "Kuruluyor… ekran birkaç kez kararabilir. Kelvin bu sırada kapanmaz.");
             Core.I.BeginDriverInstall();
             try
             {
-                int code = await Task.Run(() => DriverUpdate.Install(file, clean));
-                bool ok = code == 0 || code == 1; // 1 = done, restart recommended
+                int code = await Task.Run(() => DriverUpdate.Install(file, clean, p => { if (p != Phase) { Phase = p; Changed?.Invoke(); } }));
+                // The version Windows now reports is the real verdict; exit codes of NVIDIA's packer vary.
+                string now = DriverUpdate.InstalledVersion();
+                bool ok = code == 0 || code == 1 || (Info != null && now == Info.Version);
+                Log.Write($"driver install exit {code}, installed now {now}");
                 if (ok)
                 {
                     try { System.IO.File.Delete(file); } catch { }

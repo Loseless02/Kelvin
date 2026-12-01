@@ -515,6 +515,14 @@ Kamera boyutu	Camera size
 Kamera bulunamadı	No camera found
 Kamera ayarları	Camera settings
 Kısayol başka programdaydı	A hotkey was taken by another app
+Kurulum sürüyor	Install in progress
+İmza kontrol ediliyor	Checking the signature
+Dosyalar açılıyor	Unpacking files
+Sürücü kuruluyor	Installing the driver
+Windows sürücüyü yüklüyor	Windows is loading the driver
+genelde 3–8 dakika sürer, ekran birkaç kez kararabilir	usually takes 3–8 minutes, the screen may go black a few times
+Sürücü kuruldu	Driver installed
+Kelvin yeni sürücüyle yeniden açılıyor	Kelvin is reopening with the new driver
 # last resort: "label: value" from setting confirmations
 {0}: {1}	{0}: {1}
 {0} · {1}	{0} · {1}

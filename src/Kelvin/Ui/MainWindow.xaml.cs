@@ -26,6 +26,9 @@ namespace Kelvin.Ui
         {
             InitializeComponent();
             Tips.Layer = Mascot;
+            // any click elsewhere and every page change send the character home
+            PreviewMouseDown += (s, e) => Mascot.GoHome();
+            Deactivated += (s, e) => Mascot.GoHome();
             FitToWorkArea();
             ElevateBtn.Visibility = Core.I.Elevated ? Visibility.Collapsed : Visibility.Visible;
             Core.I.Sampled += OnSample;
@@ -86,6 +89,7 @@ namespace Kelvin.Ui
             current = page;
             Core.I.WantProcessesLive = page is TasksPage;
             Host.Content = page;
+            Mascot.GoHome();
             Motion.Enter((FrameworkElement)page);
             ShowPageTip(page.GetType().Name);
             PageTitle.Text = page.Title;

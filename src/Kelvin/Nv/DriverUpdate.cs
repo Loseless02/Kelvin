@@ -142,19 +142,67 @@ namespace Kelvin.Nv
         /// check until the installer has started, so nothing can swap it in between.
         /// Asks for admin (UAC) if Kelvin is not elevated.
         /// </summary>
-        public static int Install(string file, bool clean)
+        public static int Install(string file, bool clean, Action<string> phase = null)
         {
             using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 VerifySignature(file);
                 var psi = new ProcessStartInfo(file, "-s -noreboot" + (clean ? " -clean" : "")) { UseShellExecute = true, Verb = "runas" };
                 var p = Process.Start(psi);
+                if (p == null) return -1;
+                int pid = p.Id;
                 using (p)
                 {
-                    p.WaitForExit();
-                    return p.ExitCode;
+                    // Poll instead of WaitForExit: the handle of an elevated child can be too weak to wait on,
+                    // and the screen resets during the install. Phases come from the helper processes we can see.
+                    while (Alive(pid))
+                    {
+                        phase?.Invoke(Running("drvinst") ? "Windows sürücüyü yüklüyor"
+                                    : Running("setup") ? "Sürücü kuruluyor"
+                                    : "Dosyalar açılıyor");
+                        System.Threading.Thread.Sleep(1000);
+                    }
+                    try { return p.ExitCode; } catch { return -2; } // -2: finished, exit code not readable
                 }
             }
+        }
+
+        static bool Alive(int pid)
+        {
+            try { using (var x = Process.GetProcessById(pid)) return !x.HasExited; }
+            catch (ArgumentException) { return false; }
+            catch { return true; }
+        }
+
+        static bool Running(string name)
+        {
+            var list = Process.GetProcessesByName(name);
+            foreach (var x in list) x.Dispose();
+            return list.Length > 0;
+        }
+
+        /// <summary>
+        /// NVIDIA version as Windows reports it: "32.0.16.2147" -> "621.47".
+        /// Fresh from WMI, so it is right even while NVML still holds the old driver.
+        /// </summary>
+        public static string InstalledVersion()
+        {
+            try
+            {
+                using (var s = new System.Management.ManagementObjectSearcher("SELECT Name, DriverVersion FROM Win32_VideoController"))
+                    foreach (System.Management.ManagementObject o in s.Get())
+                        using (o)
+                            if (((o["Name"] as string) ?? "").IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                var parts = ((o["DriverVersion"] as string) ?? "").Split('.');
+                                if (parts.Length != 4) continue;
+                                string digits = (parts[2] + parts[3].PadLeft(4, '0'));
+                                digits = digits.Substring(digits.Length - 5);
+                                return digits.Substring(0, 3) + "." + digits.Substring(3);
+                            }
+            }
+            catch { }
+            return null;
         }
     }
 

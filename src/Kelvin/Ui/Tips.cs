@@ -99,7 +99,7 @@ namespace Kelvin.Ui
                 wait.Stop();
                 if (pending == null || !pending.IsMouseOver || !Enabled || Layer == null) return;
                 explained.Add(pending);
-                Layer.Say(pendingText, System.Windows.Input.Mouse.GetPosition(Layer), 5);
+                Layer.Say(pendingText, System.Windows.Input.Mouse.GetPosition(Layer), 5, pending);
             };
         }
 
@@ -119,7 +119,13 @@ namespace Kelvin.Ui
                 pending = f; pendingText = L.T(text);
                 wait.Stop(); wait.Start();
             };
-            f.MouseLeave += (s, e) => { if (pending == f) { wait.Stop(); pending = null; } };
+            f.MouseLeave += (s, e) =>
+            {
+                if (pending == f) { wait.Stop(); pending = null; }
+                if (Layer?.Target == f) Layer.GoHome();   // pointer left: the explanation goes too
+            };
+            // a control that disappears under the pointer (button hidden after a click) never gets MouseLeave
+            f.IsVisibleChanged += (s, e) => { if (!f.IsVisible && Layer?.Target == f) Layer.GoHome(); };
             f.PreviewMouseDown += (s, e) => { wait.Stop(); Layer?.GoHome(); };
         }
 

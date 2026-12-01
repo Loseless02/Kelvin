@@ -20,6 +20,10 @@ namespace Kelvin.Ui
         readonly DispatcherTimer hideTimer = new DispatcherTimer();
         readonly TranslateTransform hop = new TranslateTransform();
         bool visible;
+        /// <summary>Bumped by every Say/GoHome: callbacks of an older move are ignored (fixes stuck bubbles).</summary>
+        int gen;
+        /// <summary>The control being explained; null for page tips.</summary>
+        public FrameworkElement Target { get; private set; }
 
         public MascotLayer()
         {
@@ -55,9 +59,11 @@ namespace Kelvin.Ui
         }
 
         /// <summary>Glide to target (null = stay in the corner) and say text there.</summary>
-        public void Say(string line, Point? target, double seconds)
+        public void Say(string line, Point? target, double seconds, FrameworkElement about = null)
         {
             hideTimer.Stop();
+            int my = ++gen;
+            Target = about;
             text.Text = line;
             var from = new Point(GetLeft(face) is double l && !double.IsNaN(l) ? l : Home.X, GetTop(face) is double t && !double.IsNaN(t) ? t : Home.Y);
             if (!visible) { from = Home; PlaceAt(from); Motion.Fade(face, 1, 160); visible = true; }
@@ -70,13 +76,13 @@ namespace Kelvin.Ui
             bubble.Opacity = 0;
 
             double dist = Math.Sqrt((to.X - from.X) * (to.X - from.X) + (to.Y - from.Y) * (to.Y - from.Y));
-            if (!Motion.On || dist < 4) { PlaceAt(to); Arrived(to, seconds); return; }
+            if (!Motion.On || dist < 4) { PlaceAt(to); Arrived(to, seconds, my); return; }
 
             var dur = TimeSpan.FromMilliseconds(Math.Min(700, 260 + dist * 0.6));
             var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
             var ax = new DoubleAnimation(from.X, to.X, dur) { EasingFunction = ease };
             var ay = new DoubleAnimation(from.Y, to.Y, dur) { EasingFunction = ease };
-            ay.Completed += (s, e) => Arrived(to, seconds);
+            ay.Completed += (s, e) => Arrived(to, seconds, my);
             face.BeginAnimation(LeftProperty, ax);
             face.BeginAnimation(TopProperty, ay);
             // little hops on the way, like it's walking
@@ -85,8 +91,9 @@ namespace Kelvin.Ui
             { AutoReverse = true, RepeatBehavior = new RepeatBehavior(hops), EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
         }
 
-        void Arrived(Point at, double seconds)
+        void Arrived(Point at, double seconds, int my)
         {
+            if (my != gen) return;   // a newer Say/GoHome took over meanwhile
             bubble.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             var size = bubble.DesiredSize;
             // bubble on the side with room, vertically centred on the face
@@ -103,15 +110,17 @@ namespace Kelvin.Ui
         public void GoHome()
         {
             hideTimer.Stop();
+            int my = ++gen;
+            Target = null;
+            Motion.Fade(bubble, 0, 120);   // always: the bubble never outlives its moment
             if (!visible) return;
-            Motion.Fade(bubble, 0, 140);
             var from = new Point(GetLeft(face), GetTop(face));
             var home = Home;
-            if (!Motion.On) { PlaceAt(home); face.Opacity = 0; visible = false; return; }
+            if (!Motion.On) { PlaceAt(home); face.Opacity = 0; bubble.Opacity = 0; visible = false; return; }
             var dur = TimeSpan.FromMilliseconds(420);
             var ax = new DoubleAnimation(from.X, home.X, dur) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } };
             var ay = new DoubleAnimation(from.Y, home.Y, dur) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } };
-            ay.Completed += (s, e) => { if (!hideTimer.IsEnabled && bubble.Opacity < 0.5) { Motion.Fade(face, 0, 200); visible = false; } };
+            ay.Completed += (s, e) => { if (my == gen) { Motion.Fade(face, 0, 200); visible = false; } };
             face.BeginAnimation(LeftProperty, ax);
             face.BeginAnimation(TopProperty, ay);
         }

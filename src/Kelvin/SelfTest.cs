@@ -162,6 +162,8 @@ namespace Kelvin
                         var d = DriverUpdate.Latest(s.GpuName, s.HasBattery);
                         Line($"  latest driver {d.Version} ({d.Date}, {d.Size}) {d.Url}");
                         Line("  update available: " + DriverUpdate.IsNewer(d.Version, sensors.Nvml?.DriverVersion));
+                        Line("  installed per Windows (WMI): " + DriverUpdate.InstalledVersion() + " · NVML: " + sensors.Nvml?.DriverVersion);
+                        Check(DriverUpdate.InstalledVersion() == sensors.Nvml?.DriverVersion, "WMI driver version matches NVML");
                         Check(d.Url.Contains("download.nvidia.com"), "NVIDIA driver lookup");
                     }
                     catch (Exception ex) { Check(false, "NVIDIA driver lookup: " + ex.Message); }

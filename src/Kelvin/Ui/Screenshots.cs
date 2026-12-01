@@ -39,7 +39,19 @@ namespace Kelvin.Ui
             {
                 if (i >= 0) Save(win, Path.Combine(dir, $"{i + 1}-{Pages[i]}.png"));
                 i++;
-                if (i >= Pages.Length) { t.Stop(); win.Close(); done(); return; }
+                if (i >= Pages.Length)
+                {
+                    t.Stop();
+                    // the "working" bar used while a driver installs, frozen mid-sweep
+                    var host = new System.Windows.Controls.Border { Width = 600, Height = 40, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Padding = new Thickness(16), Background = (Brush)Application.Current.Resources["Surface"] };
+                    var bar = new System.Windows.Controls.ProgressBar { Style = (Style)Application.Current.Resources["Bar"], IsIndeterminate = true };
+                    host.Child = bar;
+                    win.Content = host;
+                    var t2 = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+                    t2.Tick += (o2, e2) => { t2.Stop(); Save(win, Path.Combine(dir, "9-working-bar.png")); win.Close(); done(); };
+                    t2.Start();
+                    return;
+                }
                 win.Navigate(Pages[i]);
                 t.Interval = TimeSpan.FromSeconds(Pages[i] == "driver" ? 5 : 1.5);
             };

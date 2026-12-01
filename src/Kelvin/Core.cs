@@ -36,10 +36,16 @@ namespace Kelvin
 
         public void EndDriverInstall()
         {
-            Sensors.ResetGpu();      // the old nvml.dll handle points at the previous driver
+            Sensors.ResetGpu();
             gpuPaused = false;
-            ApplyReplay();
             Log.Write("driver install finished");
+            if (Driver.State == Nv.DriverJob.St.Done)
+            {
+                // nvml.dll of the old driver stays mapped in this process: only a fresh Kelvin sees the new one
+                ui.BeginInvoke(new Action(() => App.Current.RestartAfterDriver()));
+                return;
+            }
+            ApplyReplay();
         }
         readonly ProcessList procs = new ProcessList();
         readonly Dispatcher ui;

@@ -35,8 +35,17 @@ namespace Kelvin.Ui
         public void Update(Snapshot s)
         {
             var nv = Core.I.Sensors.Nvml;
-            Installed.Text = string.IsNullOrEmpty(nv?.DriverVersion) ? "—" : nv.DriverVersion;
-            Gpu.Text = string.IsNullOrEmpty(s.GpuName) ? "NVIDIA kartı bulunamadı" : s.GpuName.Replace("NVIDIA ", "") + (s.HasBattery ? " · dizüstü" : "");
+            if (Job.State == DriverJob.St.Installing)
+            {
+                Installed.Text = "…";
+                Gpu.Text = L.T("Kurulum sürüyor");
+            }
+            else
+            {
+                Installed.Text = string.IsNullOrEmpty(nv?.DriverVersion) ? "—" : nv.DriverVersion;
+                Gpu.Text = string.IsNullOrEmpty(s.GpuName) ? "NVIDIA kartı bulunamadı" : s.GpuName.Replace("NVIDIA ", "") + (s.HasBattery ? " · dizüstü" : "");
+            }
+            Render();   // every tick too: never stuck on a missed event
         }
 
         void OnJob() => Dispatcher.BeginInvoke(new Action(Render));
@@ -71,7 +80,12 @@ namespace Kelvin.Ui
             Progress.Visibility = Job.Busy ? Visibility.Visible : Visibility.Collapsed;
             Progress.IsIndeterminate = st == DriverJob.St.Installing;
             Progress.Value = Job.Progress;
-            ProgressText.Text = st == DriverJob.St.Downloading ? $"İndiriliyor… %{Job.Progress * 100:0}" : Job.Message;
+            if (st == DriverJob.St.Installing)
+            {
+                var took = DateTime.Now - Job.InstallStarted;
+                ProgressText.Text = L.T(Job.Phase) + " · " + $"{(int)took.TotalMinutes}:{took.Seconds:00}" + " · " + L.T("genelde 3–8 dakika sürer, ekran birkaç kez kararabilir");
+            }
+            else ProgressText.Text = st == DriverJob.St.Downloading ? $"İndiriliyor… %{Job.Progress * 100:0}" : Job.Message;
         }
 
         async void Check_Click(object sender, RoutedEventArgs e)
