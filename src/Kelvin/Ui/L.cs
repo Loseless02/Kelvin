@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Automation;
@@ -27,7 +28,11 @@ namespace Kelvin.Ui
         /// <summary>"" follows Windows' display language.</summary>
         public static void Load(string lang)
         {
-            if (string.IsNullOrEmpty(lang)) lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "tr" : "en";
+            // English Windows is common in Turkey: a Turkish region or keyboard counts as Turkish too
+            if (string.IsNullOrEmpty(lang))
+                lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" || CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "tr"
+                       || System.Windows.Forms.InputLanguage.InstalledInputLanguages.Cast<System.Windows.Forms.InputLanguage>().Any(i => i.Culture.TwoLetterISOLanguageName == "tr")
+                       ? "tr" : "en";
             English = lang == "en";
             memo.Clear();
             if (loaded || !English) return;

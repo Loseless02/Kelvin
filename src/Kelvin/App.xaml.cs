@@ -64,6 +64,7 @@ namespace Kelvin
             core.ApplyStartupState();
             core.Sampled += OnSample;
             core.ModeChanged += UpdateTrayMenu;
+            core.Record.Changed += OnRecordChanged;
             CreateTray();
             CreateHotkeys();
             RefreshOverlay();
@@ -198,7 +199,7 @@ namespace Kelvin
             RefreshOverlay();
             if (tray != null)
             {
-                string tip = $"Kelvin · CPU {Fmt.Deg(s.CpuTemp)} · GPU {Fmt.Deg(s.GpuTemp)} · {Fmt.ModeName(core.EffectiveMode)}";
+                string tip = (Recording ? "● REC · " : "") + $"Kelvin · CPU {Fmt.Deg(s.CpuTemp)} · GPU {Fmt.Deg(s.GpuTemp)} · {Fmt.ModeName(core.EffectiveMode)}";
                 tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
             }
         }
@@ -224,14 +225,28 @@ namespace Kelvin
         public void RegisterHotkeys()
         {
             HotkeyTaken.Clear();
+            var moved = new System.Collections.Generic.List<string>();
             for (int i = 0; i < HotkeyActions.All.Length; i++)
             {
                 var a = HotkeyActions.All[i];
                 Native.UnregisterHotKey(hotkeys.Handle, i + 1);
-                if (!HotkeyActions.Parse(HotkeyActions.Keys(core.S, a.Id), out uint mods, out uint vk)) continue;
-                if (!Native.RegisterHotKey(hotkeys.Handle, i + 1, mods | 0x4000, vk)) HotkeyTaken.Add(a.Id);
+                string keys = HotkeyActions.Keys(core.S, a.Id);
+                if (!HotkeyActions.Parse(keys, out uint mods, out uint vk)) continue;
+                if (Native.RegisterHotKey(hotkeys.Handle, i + 1, mods | 0x4000, vk)) continue;
+                // A default key another app owns (the NVIDIA overlay takes Alt+F9/F10): move it to Ctrl+ that key, once.
+                bool isDefault = !core.S.Hotkeys.ContainsKey(a.Id);
+                string alt = (mods & 0x2) == 0 ? "Ctrl+" + keys : null;
+                if (isDefault && alt != null && HotkeyActions.Parse(alt, out uint m2, out uint v2) && Native.RegisterHotKey(hotkeys.Handle, i + 1, m2 | 0x4000, v2))
+                {
+                    core.S.Hotkeys[a.Id] = alt;
+                    core.S.Save();
+                    moved.Add(L.T(a.Label) + ": " + alt);
+                    continue;
+                }
+                HotkeyTaken.Add(a.Id);
             }
             UpdateTrayMenu();
+            if (moved.Count > 0) Toast.Show("Kısayol başka programdaydı", string.Join(" · ", moved));
         }
 
         public void RunAction(string id)
@@ -241,6 +256,7 @@ namespace Kelvin
                 case "overlay": ToggleOverlay(); break;
                 case "replay.save": SaveReplay(); break;
                 case "replay.toggle": ToggleReplay(); break;
+                case "record.toggle": ToggleRecording(); break;
                 case "show": OpenMain(null); break;
                 case "mode.silent": SwitchMode(AsusAcpi.Silent); break;
                 case "mode.balanced": SwitchMode(AsusAcpi.Balanced); break;
@@ -277,6 +293,44 @@ namespace Kelvin
             catch (Exception ex) { Toast.Show("Kaydedilemedi", ex.Message, error: true); }
         }
 
+        // ---------- normal recording ----------
+        public bool Recording => core.Record.Now == Rec.Replay.State.Starting || core.Record.Now == Rec.Replay.State.Running;
+
+        public void ToggleRecording()
+        {
+            var r = core.Record;
+            if (Recording)
+            {
+                var took = DateTime.Now - r.RecordStarted;
+                string file = r.RecordFile;
+                System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    r.Stop();
+                    Dispatcher.BeginInvoke(new Action(() => { LastClip = file; ClipSaved?.Invoke(file); }));
+                });
+                Toast.Show("Kayıt durduruldu", $"{(int)took.TotalMinutes}:{took.Seconds:00} · {System.IO.Path.GetFileName(file)}", kind: ToastKind.Stop);
+                return;
+            }
+            if (Rec.FfmpegTool.Find() == null) { Toast.Show("Kayıt başlatılamadı", "Kelvin › Kayıt sayfasından ffmpeg'i indir", error: true); return; }
+            string label = core.ClipLabel();
+            System.Threading.ThreadPool.QueueUserWorkItem(_ => r.Start(core.S, label));
+            string key = HotkeyActions.Keys(core.S, "record.toggle");
+            Toast.Show("Kayıt başladı", key.Length > 0 ? L.F("{0} ile durdur", key) : null, kind: ToastKind.Rec);
+        }
+
+        void OnRecordChanged()
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                var r = core.Record;
+                if (r.Now == Rec.Replay.State.Failed) Toast.Show("Kayıt durdu", r.Info, error: true);
+                else if (r.Now == Rec.Replay.State.Running && r.CameraFailed && !camWarned) { camWarned = true; Toast.Show("Kamera açılamadı", "Kamerasız kaydediliyor (başka bir program kullanıyor olabilir)", error: true); }
+                if (r.Now == Rec.Replay.State.Off) camWarned = false;
+                UpdateTrayMenu();
+            }));
+        }
+        bool camWarned;
+
         public string LastClip { get; private set; }
         public event Action<string> ClipSaved;
 
@@ -286,12 +340,12 @@ namespace Kelvin
             core.S.Save();
             core.ApplyReplay();
             string key = HotkeyActions.Keys(core.S, "replay.save");
-            Toast.Show(core.S.ReplayOn ? "Anlık tekrar açık" : "Anlık tekrar kapalı",
+            Toast.Show(core.S.ReplayOn ? "Anlık tekrar açık" : "Anlık tekrar kapalı", kind: core.S.ReplayOn ? ToastKind.Ok : ToastKind.Stop, detail:
                 core.S.ReplayOn ? $"Son {Rec.Replay.Fmt(core.S.ReplaySeconds)} tutulur." + (key.Length > 0 ? $" {key} ile kaydet." : "") : null);
         }
 
         // ---------- tray ----------
-        WinForms.ToolStripMenuItem trSilent, trBalanced, trTurbo;
+        WinForms.ToolStripMenuItem trSilent, trBalanced, trTurbo, trRecord;
 
         void CreateTray()
         {
@@ -317,6 +371,8 @@ namespace Kelvin
             menu.Items.AddRange(new WinForms.ToolStripItem[] { trSilent, trBalanced, trTurbo });
             menu.Items.Add(new WinForms.ToolStripSeparator());
             menu.Items.Add(L.T("Göstergeyi aç/kapat"), null, (s, e) => ToggleOverlay());
+            trRecord = new WinForms.ToolStripMenuItem("", null, (s, e) => ToggleRecording());
+            menu.Items.Add(trRecord);
             menu.Items.Add(L.T("Anlık tekrarı kaydet"), null, (s, e) => SaveReplay());
             menu.Items.Add(L.T("Anlık tekrar aç/kapat"), null, (s, e) => ToggleReplay());
             menu.Items.Add(new WinForms.ToolStripSeparator());
@@ -334,6 +390,7 @@ namespace Kelvin
             trSilent.Text = (trSilent.Checked ? "● " : "    ") + Fmt.ModeName(AsusAcpi.Silent);
             trBalanced.Text = (trBalanced.Checked ? "● " : "    ") + Fmt.ModeName(AsusAcpi.Balanced);
             trTurbo.Text = (trTurbo.Checked ? "● " : "    ") + Fmt.ModeName(AsusAcpi.Turbo);
+            if (trRecord != null) trRecord.Text = L.T(Recording ? "Kaydı durdur" : "Kaydı başlat");
         }
 
         sealed class DarkRenderer : WinForms.ToolStripProfessionalRenderer

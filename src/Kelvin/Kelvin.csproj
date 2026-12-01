@@ -12,7 +12,7 @@
     <RootNamespace>Kelvin</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>kelvin.ico</ApplicationIcon>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Product>Kelvin</Product>
     <Description>Fast, light control center for ASUS gaming laptops: sensors, fan modes, game profiles, FPS overlay, NVIDIA drivers.</Description>
     <Copyright>Loseless02</Copyright>

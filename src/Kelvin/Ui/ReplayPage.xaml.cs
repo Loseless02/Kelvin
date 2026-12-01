@@ -14,8 +14,8 @@ namespace Kelvin.Ui
 {
     public partial class ReplayPage : UserControl, IPage
     {
-        public string Title => "Anlık tekrar";
-        public string Sub => "Son dakikaları hep hafızada tut, kısayolla kaydet. Masaüstü ve oyun, sesli.";
+        public string Title => "Kayıt ve anlık tekrar";
+        public string Sub => "İstediğin an kaydet ya da son dakikaları hep hafızada tut. Masaüstü ve oyun, sesli.";
 
         static readonly (string, int)[] Lengths = { ("30 sn", 30), ("1 dk", 60), ("2 dk", 120), ("5 dk", 300), ("10 dk", 600) };
         static readonly (string, int)[] Resolutions = { ("Ekranın kendisi", 0), ("1440p (2K)", 1440), ("1080p", 1080), ("720p", 720), ("480p", 480) };
@@ -35,6 +35,13 @@ namespace Kelvin.Ui
             Segments.Build(QualSeg, Resolutions, S.ReplayHeight, v => { S.ReplayHeight = v; Changed(); }, "Çözünürlük");
             Segments.Build(FpsSeg, new[] { ("30 FPS", 30), ("60 FPS", 60), ("120 FPS", 120) }, S.ReplayFps <= 30 ? 30 : S.ReplayFps >= 120 ? 120 : 60, v => { S.ReplayFps = v; Changed(); }, "Kare hızı");
             Unloaded += (s, e) => { outMeter.Stop(); micMeter.Stop(); };
+            Segments.Build(CamCornerSeg, new[] { ("Sol üst", 0), ("Sağ üst", 1), ("Sol alt", 2), ("Sağ alt", 3) }, S.CamCorner, v => { S.CamCorner = v; CamChanged(); }, "Kamera köşesi");
+            Segments.Build(CamSizeSeg, new[] { ("Küçük", 0), ("Orta", 1), ("Büyük", 2) }, S.CamSize, v => { S.CamSize = v; CamChanged(); }, "Kamera boyutu");
+            CamMirror.IsChecked = S.CamMirror;
+            CamRecord.IsChecked = S.CamInRecord;
+            CamReplay.IsChecked = S.CamInReplay;
+            Core.I.Record.Changed += OnReplayChanged;
+            Unloaded += (s, e) => Core.I.Record.Changed -= OnReplayChanged;
             SysVol.Value = S.ReplaySysVolume;
             MicVol.Value = S.ReplayMicVolume;
             ShowCursor.IsChecked = S.ReplayCursor;
@@ -58,6 +65,12 @@ namespace Kelvin.Ui
             {
                 S.ReplayDisplay = displays[i].Device; Changed();
             }, "Ekran");
+
+            var cams = await Task.Run(() => Webcams.List());
+            var camItems = new[] { ("Kapalı", 0) }.Concat(cams.Select((c, i) => (c, i + 1))).ToArray();
+            int camCur = string.IsNullOrEmpty(S.CamDevice) ? 0 : cams.IndexOf(S.CamDevice) + 1;
+            Segments.Build(CamSeg, camItems, camCur, i => { S.CamDevice = i == 0 ? "" : cams[i - 1]; CamChanged(); }, "Kamera");
+            if (cams.Count == 0) CamSeg.Children.Add(new TextBlock { Text = L.T("Kamera bulunamadı"), Foreground = Fmt.Res("Text3"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 6) });
 
             var outs = await Task.Run(() => Wasapi.List(Wasapi.Render));
             var mics = await Task.Run(() => Wasapi.List(Wasapi.Capture));
@@ -118,7 +131,39 @@ namespace Kelvin.Ui
             }
         }
 
-        public void Update(Snapshot s) => RefreshStatus();
+        public void Update(Snapshot s) { RefreshStatus(); RefreshRecord(); }
+
+        void RefreshRecord()
+        {
+            var r = Core.I.Record;
+            bool on = App.Current.Recording;
+            RecBtn.Content = L.T(on ? "Kaydı durdur" : "Kaydı başlat");
+            RecDot.Fill = on ? Fmt.Res("Hot") : Fmt.Res("Text3");
+            var took = DateTime.Now - r.RecordStarted;
+            RecTime.Text = on ? $"{(int)took.TotalHours:0}:{took.Minutes:00}:{took.Seconds:00}" : "";
+            string key = HotkeyActions.Keys(S, "record.toggle");
+            RecHint.Text = on ? System.IO.Path.GetFileName(r.RecordFile ?? "") + (r.CameraFailed ? " · " + L.T("kamera açılamadı") : "")
+                : (key.Length > 0 ? L.F("{0} ile başlat/durdur.", key) + " " : "") + L.T("Aşağıdaki çözünürlük, ses ve kamera ayarlarını kullanır.");
+        }
+
+        void Rec_Click(object sender, RoutedEventArgs e) { App.Current.ToggleRecording(); RefreshRecord(); }
+
+        void CamChanged()
+        {
+            S.Save();
+            if (S.ReplayOn && S.CamInReplay) { restart.Stop(); restart.Start(); }
+        }
+
+        void Cam_Click(object sender, RoutedEventArgs e)
+        {
+            S.CamMirror = CamMirror.IsChecked == true;
+            S.CamInRecord = CamRecord.IsChecked == true;
+            bool replayChanged = S.CamInReplay != (CamReplay.IsChecked == true);
+            S.CamInReplay = CamReplay.IsChecked == true;
+            S.Save();
+            if (S.ReplayOn && (replayChanged || S.CamInReplay)) { restart.Stop(); restart.Start(); }
+            Applied.Show(L.T("Kamera ayarları"));
+        }
 
         void On_Click(object sender, RoutedEventArgs e)
         {

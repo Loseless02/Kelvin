@@ -20,6 +20,18 @@ namespace Kelvin.Rec
     {
         public enum State { Off, Starting, Running, Failed }
 
+        /// <summary>true: a normal recording into one MP4 (start/stop) instead of the rolling replay buffer.</summary>
+        readonly bool recorder;
+        string label, recordFile;
+        int part;
+        public string RecordFile => recordFile;
+        public DateTime RecordStarted { get; private set; }
+        /// <summary>The webcam could not be opened (busy in another app): recording went on without it.</summary>
+        public bool CameraFailed { get; private set; }
+        bool camOff;
+
+        public Replay(bool recorder = false) { this.recorder = recorder; }
+
         public State Now { get; private set; } = State.Off;
         public string Info { get; private set; } = "";
         public string Encoder { get; private set; } = "";
@@ -61,14 +73,16 @@ namespace Kelvin.Rec
         public static string DefaultFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Kelvin");
         public string Folder => string.IsNullOrEmpty(s?.ReplayFolder) ? DefaultFolder : s.ReplayFolder;
 
+        string Tag => recorder ? "record" : "replay";
+
         void Set(State st, string info)
         {
             Now = st; Info = info;
-            Log.Write("replay: " + st + " " + info);
+            Log.Write(Tag + ": " + st + " " + info);
             Changed?.Invoke();
         }
 
-        public void Start(Settings settings)
+        public void Start(Settings settings, string clipLabel = null)
         {
             lock (gate)
             {
@@ -76,7 +90,12 @@ namespace Kelvin.Rec
                 s = settings;
                 wanted = true;
                 encoderTry = 0;
+                part = 0;
+                camOff = false;
+                CameraFailed = false;
                 crashes.Clear();
+                label = clipLabel;
+                RecordStarted = DateTime.Now;
                 Launch();
             }
         }
@@ -87,7 +106,7 @@ namespace Kelvin.Rec
             {
                 wanted = false;
                 Kill();
-                RemoveSegDir();
+                if (!recorder) RemoveSegDir();
                 Set(State.Off, "");
             }
         }
@@ -95,8 +114,8 @@ namespace Kelvin.Rec
         /// <summary>Restart with new settings if running.</summary>
         public void Restart(Settings settings)
         {
-            if (!wanted) return;
-            lock (gate) { Kill(); s = settings; encoderTry = 0; Launch(); }
+            if (!wanted || recorder) return;   // a recording keeps the settings it started with
+            lock (gate) { Kill(); s = settings; encoderTry = 0; camOff = false; Launch(); }
         }
 
         // ---------- ffmpeg ----------
@@ -126,16 +145,46 @@ namespace Kelvin.Rec
             }
             int wrap = Math.Max(4, s.ReplaySeconds / SegmentSeconds + 4);
 
-            Directory.CreateDirectory(SegDir);
-            CleanSegments();
+            // webcam picture-in-picture: frames have to meet on the CPU to be combined
+            string cam = !camOff && !string.IsNullOrEmpty(s.CamDevice) && (recorder ? s.CamInRecord : s.CamInReplay) ? s.CamDevice : null;
+            string camInput = "", graph;
+            string grabBase = $"ddagrab=output_idx={d.Output}:framerate={fps}:draw_mouse={(s.ReplayCursor ? 1 : 0)}";
+            if (cam != null)
+            {
+                int camH = (int)(outH * (s.CamSize <= 0 ? 0.20 : s.CamSize == 1 ? 0.27 : 0.36)) / 2 * 2;
+                int m = Math.Max(8, outH / 40);
+                string x = s.CamCorner == 1 || s.CamCorner == 3 ? $"W-w-{m}" : $"{m}";
+                string y = s.CamCorner >= 2 ? $"H-h-{m}" : $"{m}";
+                string screen = outH != d.Height ? $"scale={outW}:{outH}:flags=fast_bilinear," : "";
+                camInput = $"-f dshow -rtbufsize 64M -thread_queue_size 64 -i video=\"{cam.Replace("\"", "")}\" ";
+                graph = $"{grabBase},hwdownload,format=bgra,{screen}format=bgra[s];" +
+                        $"[1:v]scale=-2:{camH}{(s.CamMirror ? ",hflip" : "")},format=bgra[c];" +
+                        $"[s][c]overlay={x}:{y}:eof_action=pass,format={(encName == "libx264" ? "yuv420p" : "nv12")}[v]";
+            }
+            else graph = grabBase + filterTail + "[v]";
 
-            string hw = $"-init_hw_device d3d11va=dx:{d.Adapter} " + (encName == "h264_qsv" ? "-init_hw_device qsv=qs@dx " : "") + "-filter_hw_device dx";
-            string grab = $"ddagrab=output_idx={d.Output}:framerate={fps}:draw_mouse={(s.ReplayCursor ? 1 : 0)}{filterTail}[v]";
+            string output;
+            if (recorder)
+            {
+                Directory.CreateDirectory(Folder);
+                string name = SafeName(label ?? "Kayıt");
+                recordFile = Path.Combine(Folder, $"{name} {RecordStarted:yyyy-MM-dd HH-mm-ss}{(part > 0 ? $" ({part + 1})" : "")}.mp4");
+                // fragmented MP4: whatever was recorded stays playable even if Kelvin or Windows dies mid-recording
+                output = $"-shortest -movflags +frag_keyframe+empty_moov+default_base_moof -f mp4 \"{recordFile}\"";
+            }
+            else
+            {
+                Directory.CreateDirectory(SegDir);
+                CleanSegments();
+                output = $"-f segment -segment_time {SegmentSeconds} -segment_format mpegts -segment_wrap {wrap} -reset_timestamps 0 \"{Path.Combine(SegDir, "s%03d.ts")}\"";
+            }
+
+            string hw = $"-init_hw_device d3d11va=dx:{d.Adapter} " + (encName == "h264_qsv" && cam == null ? "-init_hw_device qsv=qs@dx " : "") + "-filter_hw_device dx";
+            if (cam != null && encName == "h264_qsv") filterTail = "";
             string enc = string.Format(encArgs, kbps, kbps * 3 / 2, kbps * 2, fps * SegmentSeconds);
             string args = $"-hide_banner -loglevel warning -nostats -y {hw} " +
-                $"-thread_queue_size 1024 -f f32le -ar {AudioSource.OutRate} -ac 2 -i pipe:0 " +
-                $"-filter_complex \"{grab}\" -map [v] -map 0:a {enc} -c:a aac -b:a 192k " +
-                $"-f segment -segment_time {SegmentSeconds} -segment_format mpegts -segment_wrap {wrap} -reset_timestamps 0 \"{Path.Combine(SegDir, "s%03d.ts")}\"";
+                $"-thread_queue_size 1024 -f f32le -ar {AudioSource.OutRate} -ac 2 -i pipe:0 {camInput}" +
+                $"-filter_complex \"{graph}\" -map [v] -map 0:a {enc} -c:a aac -b:a 192k {output}";
 
             errLines.Clear();
             Encoder = encName;
@@ -153,7 +202,13 @@ namespace Kelvin.Rec
             catch (Exception ex) { Set(State.Failed, "ffmpeg başlatılamadı: " + ex.Message); return; }
 
             StartAudio(child.StdIn);
-            Watch(ff, encName, fps, kbps, $"{outH}p");
+            Watch(ff, encName, fps, kbps, $"{outH}p" + (cam != null ? " · " + "kamera" : ""));
+        }
+
+        static string SafeName(string label)
+        {
+            string name = new string(label.Where(ch => !Path.GetInvalidFileNameChars().Contains(ch)).ToArray()).Trim();
+            return name.Length == 0 ? "Kayıt" : name;
         }
 
         /// <summary>
@@ -172,19 +227,24 @@ namespace Kelvin.Rec
                     {
                         if (ff != mine || mine.HasExited) return;
                         DateTime newest = DateTime.MinValue;
-                        try { foreach (var f in new DirectoryInfo(SegDir).GetFiles("*.ts")) if (f.LastWriteTimeUtc > newest) newest = f.LastWriteTimeUtc; } catch { }
+                        try
+                        {
+                            if (recorder) { var fi = new FileInfo(recordFile); if (fi.Exists && fi.Length > 0) newest = fi.LastWriteTimeUtc; }
+                            else foreach (var f in new DirectoryInfo(SegDir).GetFiles("*.ts")) if (f.LastWriteTimeUtc > newest) newest = f.LastWriteTimeUtc;
+                        }
+                        catch { }
                         if (newest > started && Now != State.Running)
-                            Set(State.Running, $"Son {Fmt(s.ReplaySeconds)} tutuluyor · {EncoderLabel(encName)} · {res} · {fps} FPS · {kbps / 1000.0:0.#} Mbps");
+                            Set(State.Running, (recorder ? "Kaydediliyor" : $"Son {Fmt(s.ReplaySeconds)} tutuluyor") + $" · {EncoderLabel(encName)} · {res} · {fps} FPS · {kbps / 1000.0:0.#} Mbps");
                         var quiet = DateTime.UtcNow - (newest > started ? newest : started);
                         if (quiet.TotalSeconds > (Now == State.Running ? 10 : 25))
                         {
-                            Log.Write("replay: no new pieces for " + (int)quiet.TotalSeconds + " s, restarting ffmpeg");
+                            Log.Write(Tag + ": nothing written for " + (int)quiet.TotalSeconds + " s, restarting ffmpeg");
                             try { mine.Kill(); } catch { }
                             return;
                         }
                     }
                 }
-            }) { IsBackground = true, Name = "Kelvin replay watch" }.Start();
+            }) { IsBackground = true, Name = "Kelvin " + Tag + " watch" }.Start();
         }
 
         /// <summary>(name, filter tail after ddagrab, encoder args {0}=kbps {1}=max {2}=buf {3}=gop)</summary>
@@ -216,7 +276,14 @@ namespace Kelvin.Rec
                 StopAudio();
                 if (!wanted) return;
                 string err = LastError();
-                Log.Write($"replay: ffmpeg exited {SafeExit(p)} ({startedEncoder}): {err}");
+                Log.Write($"{Tag}: ffmpeg exited {SafeExit(p)} ({startedEncoder}): {err}");
+                if (Now == State.Starting && !camOff && (err.Contains("dshow") || err.Contains("video=") || err.Contains("I/O error") || err.Contains("Could not run graph")))
+                {
+                    camOff = true; CameraFailed = true;
+                    Log.Write(Tag + ": webcam unavailable, going on without it");
+                    Launch();
+                    return;
+                }
                 // Encoder could not even open: try the next one (e.g. software x264).
                 if (Now == State.Starting && (err.Contains("encoder") || err.Contains("Encode") || err.Contains("qsv") || err.Contains("hwmap") || err.Contains("nvenc") || err.Contains("amf")))
                 {
@@ -230,6 +297,7 @@ namespace Kelvin.Rec
                 crashes.RemoveAll(t => (DateTime.Now - t).TotalMinutes > 5);
                 if (crashes.Count > 3) { Set(State.Failed, "Kayıt sürekli duruyor: " + err); return; }
                 Set(State.Starting, "Ekran yakalama koptu (ekran değişti ya da sürücü yenilendi), yeniden bağlanıyor…");
+                if (recorder) part++;   // the file so far is complete and playable; go on in a new one
                 Task.Delay(ranLong ? 3000 : 2000).ContinueWith(_ => { lock (gate) if (wanted && ff == p) Launch(); });
             }
         }
@@ -238,6 +306,8 @@ namespace Kelvin.Rec
 
         void Kill()
         {
+            // closing the audio pipe ends the recording cleanly (-shortest), so close it before waiting
+            try { if (recorder) child?.StdIn?.Close(); } catch { }
             StopAudio();
             var p = ff;
             var c = child;
@@ -248,7 +318,7 @@ namespace Kelvin.Rec
                 if (!p.HasExited)
                 {
                     try { c?.StdIn?.Close(); } catch { }   // end of audio lets ffmpeg finish cleanly
-                    if (!p.WaitForExit(3000)) p.Kill();
+                    if (!p.WaitForExit(recorder ? 8000 : 3000)) p.Kill();
                 }
             }
             catch { }
@@ -337,7 +407,7 @@ namespace Kelvin.Rec
 
         // ---------- saving ----------
         /// <summary>Glues the newest pieces into an MP4 in the clips folder. Returns its path.</summary>
-        public string Save(string label)
+        public string Save(string clipName)
         {
             if (Now != State.Running) throw new InvalidOperationException("Anlık tekrar çalışmıyor");
             string exe = FfmpegTool.Find() ?? throw new InvalidOperationException("ffmpeg yok");
@@ -361,8 +431,7 @@ namespace Kelvin.Rec
                     copies.Add(dst);
                 }
                 Directory.CreateDirectory(Folder);
-                string name = new string((label ?? "Masaüstü").Where(ch => !Path.GetInvalidFileNameChars().Contains(ch)).ToArray()).Trim();
-                if (name.Length == 0) name = "Kayıt";
+                string name = SafeName(clipName ?? "Masaüstü");
                 string outFile = Path.Combine(Folder, $"{name} {DateTime.Now:yyyy-MM-dd HH-mm-ss}.mp4");
                 var err = new StringBuilder();
                 using (var c = Child.Start(exe, $"-hide_banner -loglevel error -y -i \"concat:{string.Join("|", copies)}\" -c copy -bsf:a aac_adtstoasc -movflags +faststart \"{outFile}\"", withStdin: false))

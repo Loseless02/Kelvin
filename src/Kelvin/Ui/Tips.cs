@@ -83,10 +83,12 @@ namespace Kelvin.Ui
         };
 
         static readonly HashSet<FrameworkElement> explained = new HashSet<FrameworkElement>();
-        static Popup bubble;
         static readonly DispatcherTimer wait = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(850) };
         static FrameworkElement pending;
         static string pendingText;
+
+        /// <summary>The character's layer in the main window (set by the window).</summary>
+        public static MascotLayer Layer;
 
         static bool Enabled => Core.I?.S.Tips ?? true;
 
@@ -95,7 +97,9 @@ namespace Kelvin.Ui
             wait.Tick += (s, e) =>
             {
                 wait.Stop();
-                if (pending != null && pending.IsMouseOver && Enabled) ShowBubble(pending, pendingText);
+                if (pending == null || !pending.IsMouseOver || !Enabled || Layer == null) return;
+                explained.Add(pending);
+                Layer.Say(pendingText, System.Windows.Input.Mouse.GetPosition(Layer), 5);
             };
         }
 
@@ -104,7 +108,7 @@ namespace Kelvin.Ui
         {
             if (!Hover.TryGetValue(page.GetType().Name, out var list)) return;
             foreach (var (el, text) in list)
-                if (page.FindName(el) is FrameworkElement f) Hook(f, L.T(text));
+                if (page.FindName(el) is FrameworkElement f) Hook(f, text);
         }
 
         static void Hook(FrameworkElement f, string text)
@@ -112,73 +116,20 @@ namespace Kelvin.Ui
             f.MouseEnter += (s, e) =>
             {
                 if (!Enabled || explained.Contains(f)) return;
-                pending = f; pendingText = text;
+                pending = f; pendingText = L.T(text);
                 wait.Stop(); wait.Start();
             };
-            f.MouseLeave += (s, e) => { if (pending == f) { wait.Stop(); pending = null; } Hide(); };
-            f.PreviewMouseDown += (s, e) => { wait.Stop(); Hide(); };
+            f.MouseLeave += (s, e) => { if (pending == f) { wait.Stop(); pending = null; } };
+            f.PreviewMouseDown += (s, e) => { wait.Stop(); Layer?.GoHome(); };
         }
 
-        static void ShowBubble(FrameworkElement target, string text)
+        /// <summary>First visit of a page: the character says hello from its corner.</summary>
+        public static void PageTip(string pageType)
         {
-            explained.Add(target);
-            Hide();
-            var card = Card(text, null);
-            bubble = new Popup
-            {
-                Child = card, AllowsTransparency = true, Placement = PlacementMode.MousePoint,
-                HorizontalOffset = 16, VerticalOffset = 20, PlacementTarget = target, IsHitTestVisible = false,
-                PopupAnimation = PopupAnimation.None,
-            };
-            bubble.IsOpen = true;
-            Motion.Pop(card);
-        }
-
-        public static void Hide()
-        {
-            if (bubble != null) { bubble.IsOpen = false; bubble = null; }
-        }
-
-        /// <summary>The first-visit tip for a page, or null if seen or tips are off.</summary>
-        public static string PageTip(string pageType)
-        {
-            if (!Enabled || !PageTips.TryGetValue(pageType, out var t) || Core.I.S.TipsSeen.Contains(pageType)) return null;
-            return L.T(t);
-        }
-
-        public static void MarkSeen(string pageType)
-        {
-            if (!Core.I.S.TipsSeen.Contains(pageType)) { Core.I.S.TipsSeen.Add(pageType); Core.I.S.Save(); }
-        }
-
-        /// <summary>Mascot + speech bubble. close != null adds a × button.</summary>
-        public static Border Card(string text, Action close)
-        {
-            var row = new DockPanel();
-            var face = new Image { Source = Mascot, Width = 36, Height = 36, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 10, 0) };
-            RenderOptions.SetEdgeMode(face, EdgeMode.Aliased);
-            DockPanel.SetDock(face, Dock.Left);
-            row.Children.Add(face);
-            if (close != null)
-            {
-                var x = new Button { Content = "×", Style = (Style)Application.Current.Resources["Link"], Margin = new Thickness(10, -2, 0, 0), VerticalAlignment = VerticalAlignment.Top, FontSize = 16 };
-                x.Foreground = (Brush)Application.Current.Resources["Text3"];
-                System.Windows.Automation.AutomationProperties.SetName(x, L.T("İpucunu kapat"));
-                x.Click += (s, e) => close();
-                DockPanel.SetDock(x, Dock.Right);
-                row.Children.Add(x);
-            }
-            row.Children.Add(new TextBlock
-            {
-                Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 280, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center,
-                Foreground = (Brush)Application.Current.Resources["Text"],
-            });
-            return new Border
-            {
-                Child = row, Padding = new Thickness(10, 8, 12, 8), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1),
-                Background = (Brush)Application.Current.Resources["Surface3"], BorderBrush = (Brush)Application.Current.Resources["Line"],
-                Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 18, ShadowDepth = 3, Opacity = 0.45, Color = Colors.Black },
-            };
+            if (!Enabled || Layer == null || !PageTips.TryGetValue(pageType, out var t) || Core.I.S.TipsSeen.Contains(pageType)) return;
+            Core.I.S.TipsSeen.Add(pageType);
+            Core.I.S.Save();
+            Layer.Say(L.T(t), null, 7);
         }
 
         // ---- the mascot, 12x12 pixels ----

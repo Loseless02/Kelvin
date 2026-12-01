@@ -72,7 +72,13 @@ namespace Kelvin.Sys
         [DataMember] public bool ReplayCursor = true;
         [DataMember] public bool ReplayPauseOnBattery = true;
         [DataMember] public int ReplayHotkey;               // old 0.1 setting, migrated into Hotkeys
-        [DataMember] public int ReplayHeight;               // 0 = screen's own resolution, else 1440/1080/720/480
+        [DataMember] public int ReplayHeight;
+        [DataMember] public string CamDevice = "";          // dshow name, "" = no webcam
+        [DataMember] public int CamCorner = 1;              // 0 TL, 1 TR, 2 BL, 3 BR
+        [DataMember] public int CamSize = 1;                // 0 small, 1 medium, 2 large
+        [DataMember] public bool CamMirror = true;
+        [DataMember] public bool CamInReplay;
+        [DataMember] public bool CamInRecord = true;               // 0 = screen's own resolution, else 1440/1080/720/480
         [DataMember] public Dictionary<string, string> Hotkeys = new Dictionary<string, string>(); // action id -> "Ctrl+Shift+O"
         [DataMember] public string OverlayScreen = "";      // "" = the game's screen, "*" = every screen, else \\.\DISPLAYn
 

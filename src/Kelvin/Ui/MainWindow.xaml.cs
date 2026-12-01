@@ -25,6 +25,7 @@ namespace Kelvin.Ui
         public MainWindow()
         {
             InitializeComponent();
+            Tips.Layer = Mascot;
             FitToWorkArea();
             ElevateBtn.Visibility = Core.I.Elevated ? Visibility.Collapsed : Visibility.Visible;
             Core.I.Sampled += OnSample;
@@ -108,21 +109,7 @@ namespace Kelvin.Ui
             ModeDot.Fill = Fmt.ModeBrush(m);
         }
 
-        void ShowPageTip(string pageType)
-        {
-            TipHost.Content = null;
-            string tip = Tips.PageTip(pageType);
-            if (tip == null) return;
-            var card = Tips.Card(tip, () => { Tips.MarkSeen(pageType); TipHost.Content = null; });
-            card.MaxWidth = 380;
-            TipHost.Content = card;
-            Motion.Pop(card);
-            // page tips step aside by themselves so they never sit on a control for long
-            var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
-            t.Tick += (o, e) => { t.Stop(); if (TipHost.Content == card) { Motion.Fade(card, 0, 300); var t2 = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(320) }; t2.Tick += (o2, e2) => { t2.Stop(); if (TipHost.Content == card) TipHost.Content = null; }; t2.Start(); } };
-            t.Start();
-            Tips.MarkSeen(pageType); // once is enough, even if not closed by hand
-        }
+        void ShowPageTip(string pageType) => Tips.PageTip(pageType);
 
         public void ShowApplied(string what) => Note(L.T(what) + (what.EndsWith(".") ? "" : " · " + L.T("uygulandı")), true);
 

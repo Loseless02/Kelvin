@@ -100,6 +100,25 @@ namespace Kelvin
                     }
                 }
 
+                if (args.Contains("--record"))
+                {
+                    var st = new Settings { ReplayFps = 60, ReplayFolder = Path.Combine(Path.GetTempPath(), "kelvin-record-test") };
+                    if (args.Contains("--cam")) { st.CamDevice = Rec.Webcams.List().FirstOrDefault() ?? ""; st.CamInRecord = true; st.CamCorner = 1; st.CamMirror = true; }
+                    Line("  camera: " + (st.CamDevice.Length > 0 ? st.CamDevice : "none"));
+                    using (var rec = new Rec.Replay(recorder: true))
+                    {
+                        rec.Start(st, "SelfTest");
+                        for (int i = 0; i < 24 && rec.Now != Rec.Replay.State.Running && rec.Now != Rec.Replay.State.Failed; i++) Thread.Sleep(500);
+                        Line($"  record state: {rec.Now} · {rec.Info} · camera failed={rec.CameraFailed}");
+                        Thread.Sleep(8000);
+                        string file = rec.RecordFile;
+                        rec.Stop();
+                        long len = File.Exists(file) ? new FileInfo(file).Length : 0;
+                        Line($"  recorded {Path.GetFileName(file)} {len / 1024} KB");
+                        Check(len > 100_000, "normal recording written");
+                    }
+                }
+
                 if (args.Contains("--mode-noop"))
                 {
                     // Writes the mode Armoury Crate says is active, so nothing actually changes.

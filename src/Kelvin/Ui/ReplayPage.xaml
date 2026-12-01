@@ -3,6 +3,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28,0,28,24">
         <StackPanel>
+            <!-- normal recording -->
+            <Border Style="{DynamicResource Card}" Margin="0,0,0,12">
+                <DockPanel>
+                    <Button x:Name="RecBtn" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="Kaydı başlat" Click="Rec_Click" VerticalAlignment="Center" MinWidth="130"/>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="RecDot" Width="10" Height="10" Fill="{DynamicResource Text3}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Kayıt" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="RecTime" Style="{DynamicResource Num}" FontSize="15" Foreground="{DynamicResource Text2}" Margin="10,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock x:Name="RecHint" Style="{DynamicResource Sub}" FontSize="12" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
             <!-- on/off + status -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -51,9 +66,25 @@
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border Style="{DynamicResource Card}" Margin="0,12,0,0">
                 <StackPanel>
-                    <TextBlock Text="Ses" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Text="Kamera" Style="{DynamicResource CardTitle}"/>
+                    <TextBlock Style="{DynamicResource Sub}" FontSize="12" Margin="0,2,0,10" Text="Webcam görüntüsü kaydın köşesine eklenir. Kamera başka bir programdaysa kayıt kamerasız devam eder."/>
+                    <WrapPanel x:Name="CamSeg"/>
+                    <TextBlock Text="Köşe" Style="{DynamicResource Label}" Margin="0,8,0,6"/>
+                    <WrapPanel x:Name="CamCornerSeg"/>
+                    <TextBlock Text="Boyut" Style="{DynamicResource Label}" Margin="0,8,0,6"/>
+                    <WrapPanel x:Name="CamSizeSeg"/>
+                    <CheckBox x:Name="CamMirror" Style="{DynamicResource Switch}" Content="Aynalı (ayna gibi ters çevir)" Click="Cam_Click" Margin="0,6,0,0"/>
+                    <CheckBox x:Name="CamRecord" Style="{DynamicResource Switch}" Content="Normal kayıtta göster" Click="Cam_Click" Margin="0,4,0,0"/>
+                    <CheckBox x:Name="CamReplay" Style="{DynamicResource Switch}" Content="Anlık tekrarda göster" Click="Cam_Click" Margin="0,4,0,0"/>
+                    <TextBlock Style="{DynamicResource Sub}" FontSize="12" Margin="0,8,0,0" Text="Kamera açıkken görüntüler işlemcide birleştirilir; kamerasız kayda göre biraz daha CPU kullanır."/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{DynamicResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Ses" Style="{DynamicResource CardTitle}"/>
                     <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,2,0,10" Text="Kelvin cihazları sadece dinler; Windows'un varsayılan hoparlörünü ya da mikrofonunu asla değiştirmez."/>
                     <DockPanel Margin="0,0,0,6">
                         <Button x:Name="TestOut" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Dene" Click="TestOut_Click" MinHeight="28"/>

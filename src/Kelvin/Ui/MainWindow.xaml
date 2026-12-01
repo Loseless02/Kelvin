@@ -1,6 +1,7 @@
 <Window x:Class="Kelvin.Ui.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:Kelvin.Ui"
         Title="Kelvin" Width="1100" Height="720" MinWidth="880" MinHeight="580"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
         FontFamily="{StaticResource Ui}" FontSize="13"
@@ -42,7 +43,7 @@
                     <RadioButton Style="{StaticResource Nav}" Tag="{StaticResource IcTasks}" Content="Görevler" x:Name="NavTasks" Checked="Nav_Checked"/>
                     <RadioButton Style="{StaticResource Nav}" Tag="{StaticResource IcGames}" Content="Oyunlar" x:Name="NavGames" Checked="Nav_Checked"/>
                     <RadioButton Style="{StaticResource Nav}" Tag="{StaticResource IcOverlay}" Content="Oyun içi gösterge" x:Name="NavOverlay" Checked="Nav_Checked"/>
-                    <RadioButton Style="{StaticResource Nav}" Tag="{StaticResource IcReplay}" Content="Anlık tekrar" x:Name="NavReplay" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource Nav}" Tag="{StaticResource IcReplay}" Content="Kayıt" x:Name="NavReplay" Checked="Nav_Checked"/>
                     <RadioButton Style="{StaticResource Nav}" Tag="{StaticResource IcDriver}" Content="Sürücü" x:Name="NavDriver" Checked="Nav_Checked"/>
                     <RadioButton Style="{StaticResource Nav}" Tag="{StaticResource IcSettings}" Content="Ayarlar" x:Name="NavSettings" Checked="Nav_Checked"/>
                 </StackPanel>
@@ -69,7 +70,8 @@
                 </StackPanel>
             </DockPanel>
             <ContentControl x:Name="Host" Grid.Row="1" Focusable="False"/>
-            <ContentControl x:Name="TipHost" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,40,20" Focusable="False"/>
+
         </Grid>
+        <ui:MascotLayer x:Name="Mascot" Grid.ColumnSpan="2" Panel.ZIndex="100"/>
     </Grid>
 </Window>

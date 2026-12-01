@@ -16,6 +16,7 @@ namespace Kelvin.Ui
             ("overlay", "Oyun içi göstergeyi aç/kapat", "Ctrl+Shift+O"),
             ("replay.save", "Anlık tekrarı kaydet", "Alt+F10"),
             ("replay.toggle", "Anlık tekrarı aç/kapat", "Alt+Shift+F10"),
+            ("record.toggle", "Kaydı başlat/durdur", "Alt+F9"),
             ("mode.next", "Sonraki performans modu", "Ctrl+Shift+M"),
             ("mode.silent", "Sessiz mod", ""),
             ("mode.balanced", "Dengeli mod", ""),

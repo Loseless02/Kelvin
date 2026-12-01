@@ -21,6 +21,7 @@ namespace Kelvin
         public readonly Sensors Sensors = new Sensors();
         public readonly FpsMonitor Fps = new FpsMonitor();
         public readonly Rec.Replay Replay = new Rec.Replay();
+        public readonly Rec.Replay Record = new Rec.Replay(recorder: true);
         public readonly Nv.DriverJob Driver = new Nv.DriverJob();
         volatile bool gpuPaused;
 
@@ -29,7 +30,7 @@ namespace Kelvin
         {
             gpuPaused = true;
             Sensors.ResetGpu();
-            ThreadPool.QueueUserWorkItem(_ => Replay.Stop());
+            ThreadPool.QueueUserWorkItem(_ => { Replay.Stop(); Record.Stop(); });
             Log.Write("driver install started");
         }
 
@@ -306,6 +307,7 @@ namespace Kelvin
         {
             disposed = true;
             timer.Dispose();
+            Record.Dispose();   // finishes the MP4 cleanly
             Replay.Dispose();
             Fps.Dispose();
             Sensors.Dispose();

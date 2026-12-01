@@ -481,6 +481,40 @@ dosya yok	file missing
 Yaklaşık {0} MB geçici alan kullanır (kendi kendine döner, dolmaz). Kayıt ekran kartında kodlanır; oyuna etkisi çok küçük. Küçültme işlemcide yapılır: 'Ekranın kendisi'ne göre biraz daha fazla CPU kullanır.	Uses about {0} MB of temporary space (it rotates, it never fills up). Encoded on the graphics card; very little effect on games. Downscaling runs on the CPU: a bit more CPU than 'Screen's own'.
 %60	60%
 %80	80%
+Kayıt	Recording
+Kayıt ve anlık tekrar	Recording & instant replay
+İstediğin an kaydet ya da son dakikaları hep hafızada tut. Masaüstü ve oyun, sesli.	Record whenever you want, or always keep the last minutes. Desktop and games, with sound.
+Kaydı başlat	Start recording
+Kaydı durdur	Stop recording
+Kaydı başlat/durdur	Start/stop recording
+{0} ile başlat/durdur.	{0} starts/stops.
+Aşağıdaki çözünürlük, ses ve kamera ayarlarını kullanır.	Uses the resolution, sound and camera settings below.
+kamera açılamadı	camera couldn't open
+Kayıt başladı	Recording started
+Kayıt durduruldu	Recording stopped
+{0} ile durdur	{0} stops it
+Kayıt başlatılamadı	Couldn't start recording
+Kelvin › Kayıt sayfasından ffmpeg'i indir	Download ffmpeg on Kelvin › Recording
+Kayıt durdu	Recording stopped
+Kamera açılamadı	Camera couldn't open
+Kamerasız kaydediliyor (başka bir program kullanıyor olabilir)	Recording without it (another program may be using it)
+Kaydediliyor · {0}	Recording · {0}
+kamera	camera
+Kamera	Camera
+Webcam görüntüsü kaydın köşesine eklenir. Kamera başka bir programdaysa kayıt kamerasız devam eder.	The webcam goes into a corner of the clip. If another program holds the camera, recording goes on without it.
+Boyut	Size
+Küçük	Small
+Orta	Medium
+Büyük	Large
+Aynalı (ayna gibi ters çevir)	Mirrored (flip like a mirror)
+Normal kayıtta göster	Show in recordings
+Anlık tekrarda göster	Show in instant replay
+Kamera açıkken görüntüler işlemcide birleştirilir; kamerasız kayda göre biraz daha CPU kullanır.	With the camera on, the pictures are combined on the CPU; a bit more CPU than without it.
+Kamera köşesi	Camera corner
+Kamera boyutu	Camera size
+Kamera bulunamadı	No camera found
+Kamera ayarları	Camera settings
+Kısayol başka programdaydı	A hotkey was taken by another app
 # last resort: "label: value" from setting confirmations
 {0}: {1}	{0}: {1}
 {0} · {1}	{0} · {1}
