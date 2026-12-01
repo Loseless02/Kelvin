@@ -27,8 +27,25 @@ namespace Kelvin.Rec
         public event Action Changed;
 
         const int SegmentSeconds = 2;
-        static readonly string SegDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kelvin", "replay");
-        static readonly int[] Mbps = { 8, 15, 25, 40 };
+        static readonly string SegRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kelvin", "replay");
+        /// <summary>One folder per Kelvin process, so a second copy (or a self-test) never mixes pieces.</summary>
+        static readonly string SegDir = Path.Combine(SegRoot, Process.GetCurrentProcess().Id.ToString());
+
+        static Replay()
+        {
+            // folders left by Kelvin processes that are gone (crash, power cut)
+            try
+            {
+                foreach (var dir in Directory.GetDirectories(SegRoot))
+                    if (int.TryParse(Path.GetFileName(dir), out int pid) && !Alive(pid)) Directory.Delete(dir, true);
+                foreach (var f in Directory.GetFiles(SegRoot, "*.ts")) File.Delete(f);   // 0.1 layout
+            }
+            catch { }
+        }
+
+        static bool Alive(int pid) { try { using (var p = Process.GetProcessById(pid)) return !p.HasExited; } catch { return false; } }
+        /// <summary>Bitrate that keeps fast motion clean: ~20 Mbps for 1080p60, scaled by pixels and frame rate.</summary>
+        public static int Kbps(int w, int h, int fps) => (int)(20000 * (double)w * h / (1920 * 1080) * Math.Pow(fps / 60.0, 0.75));
 
         readonly object gate = new object();
         Settings s;
@@ -70,7 +87,7 @@ namespace Kelvin.Rec
             {
                 wanted = false;
                 Kill();
-                CleanSegments();
+                RemoveSegDir();
                 Set(State.Off, "");
             }
         }
@@ -97,9 +114,16 @@ namespace Kelvin.Rec
             if (encoderTry >= encoders.Length) { Set(State.Failed, "Hiçbir kodlayıcı çalışmadı. " + LastError()); return; }
             var (encName, filterTail, encArgs) = encoders[encoderTry];
 
-            int fps = s.ReplayFps <= 30 ? 30 : 60;
-            double scale = Math.Max(0.5, (double)d.Width * d.Height / (1920 * 1080)) * (fps == 30 ? 0.65 : 1.0);
-            int kbps = (int)(Mbps[Math.Max(0, Math.Min(3, s.ReplayQuality))] * 1000 * scale);
+            int fps = s.ReplayFps <= 30 ? 30 : s.ReplayFps >= 120 ? 120 : 60;
+            int outH = s.ReplayHeight > 0 && s.ReplayHeight < d.Height ? s.ReplayHeight : d.Height;
+            int outW = outH == d.Height ? d.Width : (int)Math.Round(d.Width * (double)outH / d.Height / 2) * 2;
+            int kbps = Kbps(outW, outH, fps);
+            if (outH != d.Height)
+            {
+                // GPU-side scalers (scale_d3d11 / CUDA) fail on common laptop drivers, so downscale on the CPU
+                // with the cheapest filter; the encoder still runs on the GPU.
+                filterTail = $",hwdownload,format=bgra,scale={outW}:{outH}:flags=fast_bilinear,format=nv12";
+            }
             int wrap = Math.Max(4, s.ReplaySeconds / SegmentSeconds + 4);
 
             Directory.CreateDirectory(SegDir);
@@ -129,14 +153,14 @@ namespace Kelvin.Rec
             catch (Exception ex) { Set(State.Failed, "ffmpeg başlatılamadı: " + ex.Message); return; }
 
             StartAudio(child.StdIn);
-            Watch(ff, encName, fps, kbps);
+            Watch(ff, encName, fps, kbps, $"{outH}p");
         }
 
         /// <summary>
         /// Running = new pieces keep arriving. No new piece for 10 s means ffmpeg hung
         /// (driver reset, display change): kill it and the exit handler restarts it.
         /// </summary>
-        void Watch(Process mine, string encName, int fps, int kbps)
+        void Watch(Process mine, string encName, int fps, int kbps, string res)
         {
             new Thread(() =>
             {
@@ -150,7 +174,7 @@ namespace Kelvin.Rec
                         DateTime newest = DateTime.MinValue;
                         try { foreach (var f in new DirectoryInfo(SegDir).GetFiles("*.ts")) if (f.LastWriteTimeUtc > newest) newest = f.LastWriteTimeUtc; } catch { }
                         if (newest > started && Now != State.Running)
-                            Set(State.Running, $"Son {Fmt(s.ReplaySeconds)} tutuluyor · {EncoderLabel(encName)} · {fps} FPS · {kbps / 1000.0:0.#} Mbps");
+                            Set(State.Running, $"Son {Fmt(s.ReplaySeconds)} tutuluyor · {EncoderLabel(encName)} · {res} · {fps} FPS · {kbps / 1000.0:0.#} Mbps");
                         var quiet = DateTime.UtcNow - (newest > started ? newest : started);
                         if (quiet.TotalSeconds > (Now == State.Running ? 10 : 25))
                         {
@@ -200,11 +224,13 @@ namespace Kelvin.Rec
                     Launch();
                     return;
                 }
-                crashes.Add(DateTime.Now);
+                bool ranLong = false;
+                try { ranLong = (DateTime.Now - p.StartTime).TotalSeconds > 20; } catch { }
+                if (!ranLong) crashes.Add(DateTime.Now);
                 crashes.RemoveAll(t => (DateTime.Now - t).TotalMinutes > 5);
                 if (crashes.Count > 3) { Set(State.Failed, "Kayıt sürekli duruyor: " + err); return; }
-                Set(State.Starting, "Kayıt durdu, yeniden başlatılıyor… " + err);
-                Task.Delay(2000).ContinueWith(_ => { lock (gate) if (wanted && ff == p) Launch(); });
+                Set(State.Starting, "Ekran yakalama koptu (ekran değişti ya da sürücü yenilendi), yeniden bağlanıyor…");
+                Task.Delay(ranLong ? 3000 : 2000).ContinueWith(_ => { lock (gate) if (wanted && ff == p) Launch(); });
             }
         }
 
@@ -233,6 +259,8 @@ namespace Kelvin.Rec
         {
             try { foreach (var f in Directory.EnumerateFiles(SegDir, "*.ts")) File.Delete(f); } catch { }
         }
+
+        static void RemoveSegDir() { try { Directory.Delete(SegDir, true); } catch { } }
 
         // ---------- audio ----------
         void StartAudio(Stream sink)

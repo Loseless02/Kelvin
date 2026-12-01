@@ -4,7 +4,7 @@ A small, fast control center for ASUS gaming laptops — the parts of Armoury Cr
 
 No services, no background updater, no account, no ads, no 2 GB of plugins.
 
-> The interface is in Turkish for now.
+> English and Turkish interface (follows Windows, or pick one in Settings).
 
 ## What it does
 
@@ -13,13 +13,15 @@ No services, no background updater, no account, no ads, no 2 GB of plugins.
 | **Sensors** | CPU / GPU temperature, load, clocks, GPU power and VRAM, RAM, both fan speeds, battery draw. Min/max since start and a two-minute graph for each. |
 | **Fan & power modes** | Silent / Balanced / Turbo (the same firmware modes Armoury Crate uses), optionally moving the Windows power slider with them. Switch automatically when the charger is plugged in or pulled. Classic power plan picker. |
 | **Battery charge limit** | 60 / 80 / 100 % — keeps a laptop that lives on the charger healthy. |
-| **Task manager** | Processes grouped by name, live CPU and memory, end task, priority, open file location. Reads the whole process table in one system call, so it also sees anti-cheat-protected games. |
-| **Game profiles** | When a game starts: switch mode, Windows power mode, CPU priority — and put it all back when it closes. Per game NVIDIA settings (FPS cap, low latency mode, prefer maximum performance, V-Sync) and "use the NVIDIA GPU", written straight into the driver like NVIDIA Control Panel does. |
-| **Find my games** | One click scans Steam, Epic, GOG, EA, Ubisoft, Rockstar, Riot, Battle.net and the Xbox app, and picks the exe each game really runs as (e.g. `VALORANT-Win64-Shipping.exe`, not the launcher). A wrong guess goes with one click and stays gone on the next scan. |
-| **In-game overlay** | FPS, 1 % low, frame time, temperatures, loads, clocks, VRAM, RAM, fan. Click-through, never takes focus, `Ctrl+Shift+O` to toggle. Shows only while a game is fullscreen, or always. |
-| **Instant replay** | Keeps the last 30 s – 10 min of the screen with game sound and microphone; `Alt+F10` (or another key) saves it as an MP4 instantly. Encodes on the GPU that drives the screen (NVENC, Quick Sync or AMF). Picks the speaker and microphone you choose and never touches the Windows default devices. Restarts itself if the recorder stalls. |
-| **NVIDIA driver** | Checks NVIDIA's own download service for the newest Game Ready / Studio driver, downloads it, refuses anything not signed by NVIDIA, installs silently (optionally clean), deletes the installer. |
-| **Armoury Crate off switch** | Stops (and can restore) the dozen ASUS background services, so they stop updating and stop overriding your mode. The ASUS driver Kelvin talks to is left alone. |
+| **Task manager** | Processes with their icons, grouped by name, live CPU and memory, end task, priority, open file location, jump to Windows Task Manager. Reads the whole process table in one system call, so it also sees anti-cheat-protected games. |
+| **Game profiles** | When a game starts: switch mode, Windows power mode, CPU priority — and put it all back when it closes. Per game NVIDIA settings (FPS cap, low latency mode, prefer maximum performance, V-Sync, texture filtering quality, anisotropic filtering, FXAA, shader cache) and "use the NVIDIA GPU", written straight into the driver like NVIDIA Control Panel does. |
+| **Find my games** | One click scans Steam, Epic, GOG, EA, Ubisoft, Rockstar, Riot, Battle.net and the Xbox app, and picks the exe each game really runs as (e.g. `VALORANT-Win64-Shipping.exe`, not the launcher). A wrong guess goes with one click and stays gone on the next scan; uninstalled games drop off the list by themselves. Game icons included. |
+| **In-game overlay** | FPS, 1 % low, frame time, temperatures, loads, clocks, VRAM, RAM, fan. Click-through, never takes focus, `Ctrl+Shift+O` to toggle. Shows only while a game is fullscreen, or always; on the game's screen, a chosen screen, or all of them. |
+| **Instant replay** | Keeps the last 30 s – 10 min of the screen with game sound and microphone; a hotkey saves it as an MP4 instantly. Native, 1440p, 1080p, 720p or 480p at 30/60/120 FPS. Encodes on the GPU that drives the screen (NVENC, Quick Sync or AMF). Picks the speaker and microphone you choose (with live level meters to test them) and never touches the Windows default devices. Reconnects by itself when the screen or driver resets. |
+| **NVIDIA driver** | Checks NVIDIA's own download service for the newest Game Ready / Studio driver. Download only, install later, or both in one go; an interrupted download resumes, and closing the window never stops it. Refuses anything not signed by NVIDIA, installs silently (optionally clean). Kelvin won't close or restart itself mid-install. Shortcuts to the NVIDIA app and Control Panel. |
+| **Armoury Crate off switch** | Lists the ASUS background services with what each one does, stops them (and can restore them) so they stop updating and stop overriding your mode. The Fn-keys service can stay on. The ASUS driver Kelvin talks to is left alone. |
+| **Hotkeys** | Every action can have any key combination: overlay, save/toggle replay, next mode, each mode, open Kelvin. Kelvin tells you when another program already owns a key. |
+| **Looks** | Night, Pitch black, Graphite and Ocean themes, any accent color or a two-color gradient. Text colors are fixed per theme, and accents are adjusted until they still read at 4.5:1. Short, quiet animations (off with Windows' animation setting). A small pixel-art ice cube explains controls when you rest the mouse on them; tips can be switched off. |
 
 ## How it works
 

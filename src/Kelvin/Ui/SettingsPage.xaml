@@ -2,7 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28,0,28,24">
-        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+        <StackPanel>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <CheckBox x:Name="Autostart" Style="{StaticResource Switch}" AutomationProperties.Name="Windows ile başlat" Click="Autostart_Click">
@@ -18,6 +18,36 @@
                         </StackPanel>
                     </CheckBox>
                     <TextBlock x:Name="Result" Style="{StaticResource Sub}" FontSize="12" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Görünüm" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="Tema" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                    <WrapPanel x:Name="ThemeSeg"/>
+                    <TextBlock Text="Vurgu rengi" Style="{StaticResource Label}" Margin="0,8,0,6"/>
+                    <WrapPanel x:Name="Accent1Row"/>
+                    <TextBlock Text="Geçiş rengi (iki renkli tonlama)" Style="{StaticResource Label}" Margin="0,8,0,6"/>
+                    <WrapPanel x:Name="Accent2Row"/>
+                    <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,0,0,10" Text="Yazı renkleri temaya bağlıdır ve hep okunur kalır; çok koyu bir vurgu seçersen Kelvin onu okunur olana kadar açar."/>
+                    <CheckBox x:Name="Anim" Style="{StaticResource Switch}" Content="Animasyonlar" Click="Anim_Click"/>
+                    <CheckBox x:Name="TipsOn" Style="{StaticResource Switch}" Click="Tips_Click" Margin="0,6,0,0" AutomationProperties.Name="İpuçları ve maskot">
+                        <StackPanel>
+                            <TextBlock Text="İpuçları ve maskot"/>
+                            <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Fareyle bir şeyin üstünde bekleyince minik buz küpü ne işe yaradığını söyler."/>
+                        </StackPanel>
+                    </CheckBox>
+                    <TextBlock Text="Dil / Language" Style="{StaticResource Label}" Margin="0,10,0,6"/>
+                    <WrapPanel x:Name="LangSeg"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Kısayollar" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,2,0,10" Text="Bir kutuya tıkla, istediğin tuşlara bas. Del ile sil. Oyunun içindeyken de çalışırlar."/>
+                    <StackPanel x:Name="HotkeyRows"/>
                 </StackPanel>
             </Border>
 

@@ -71,7 +71,8 @@ namespace Kelvin.Ui
         static int groups;
         static bool selecting;
 
-        public static void Build(System.Windows.Controls.Panel host, (string Label, int Value)[] items, int current, Action<int> pick, string name = null)
+        /// <param name="confirm">Show "✓ name: label" when picked (off where a separate Save button applies it).</param>
+        public static void Build(System.Windows.Controls.Panel host, (string Label, int Value)[] items, int current, Action<int> pick, string name = null, bool confirm = true)
         {
             host.Children.Clear();
             string group = "seg" + (++groups);
@@ -84,7 +85,13 @@ namespace Kelvin.Ui
                 };
                 if (name != null) System.Windows.Automation.AutomationProperties.SetName(rb, name + ": " + label);
                 host.Children.Add(rb);
-                rb.Checked += (s, e) => { if (!selecting) pick(value); }; // after IsChecked init: no echo
+                string text = label;
+                rb.Checked += (s, e) =>
+                {
+                    if (selecting) return;   // handler is attached after IsChecked init: no echo
+                    pick(value);
+                    if (confirm && name != null) Applied.Show(name + ": " + text);
+                };
             }
         }
 
@@ -97,10 +104,20 @@ namespace Kelvin.Ui
         }
     }
 
+    /// <summary>Visible proof that a setting took effect (settings apply instantly, no Save needed).</summary>
+    public static class Applied
+    {
+        public static void Show(string what)
+        {
+            foreach (Window w in Application.Current.Windows)
+                if (w is MainWindow m && m.IsVisible) { m.ShowApplied(what); return; }
+        }
+    }
+
     /// <summary>Formatting and color rules shared by the window and the overlay.</summary>
     public static class Fmt
     {
-        static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
+        static CultureInfo Tr => L.Culture;
 
         public static Brush Res(string key) => (Brush)Application.Current.Resources[key];
 
@@ -124,7 +141,7 @@ namespace Kelvin.Ui
         public static string Range(Hw.Stat s, Func<double, string> f) =>
             double.IsNaN(s.Min) ? "—" : f(s.Min) + " – " + f(s.Max);
 
-        public static string ModeName(int m) => m == Hw.AsusAcpi.Silent ? "Sessiz" : m == Hw.AsusAcpi.Turbo ? "Turbo" : m == Hw.AsusAcpi.Balanced ? "Dengeli" : "—";
+        public static string ModeName(int m) => L.T(m == Hw.AsusAcpi.Silent ? "Sessiz" : m == Hw.AsusAcpi.Turbo ? "Turbo" : m == Hw.AsusAcpi.Balanced ? "Dengeli" : "—");
         public static Brush ModeBrush(int m) => m == Hw.AsusAcpi.Silent ? Res("Silent") : m == Hw.AsusAcpi.Turbo ? Res("Turbo") : m == Hw.AsusAcpi.Balanced ? Res("Balanced") : Res("Text3");
     }
 }

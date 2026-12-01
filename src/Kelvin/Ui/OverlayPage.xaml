@@ -4,23 +4,24 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28,0,28,24">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" MaxWidth="560"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,0,16,0">
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="Ne zaman görünsün" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,2,0,10" Text="Ctrl+Shift+O ile her an aç/kapat. Gösterge tıklamayı geçirir, oyunun önüne çıkmaz, oyuna hiçbir şey enjekte etmez."/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,2,0,10" x:Name="HotkeyNote" Text="Gösterge tıklamayı geçirir, odağı çalmaz, oyuna hiçbir şey enjekte etmez."/>
                         <WrapPanel x:Name="ModeSeg"/>
-                        <TextBlock x:Name="AdminNote" Style="{StaticResource Sub}" FontSize="12" Margin="0,6,0,0" Foreground="{StaticResource Warm}"
+                        <TextBlock x:Name="AdminNote" Style="{StaticResource Sub}" FontSize="12" Margin="0,6,0,0" Foreground="{DynamicResource Warm}"
                                    Text="FPS sayısı için Kelvin'e yönetici izni gerekli (sol alttaki bağlantı). İzin olmadan sıcaklıklar yine görünür."/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                     <StackPanel>
-                        <TextBlock Text="Köşe ve boyut" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
-                        <WrapPanel x:Name="CornerSeg"/>
+                        <TextBlock Text="Ekran, köşe ve boyut" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
+                        <WrapPanel x:Name="ScreenSeg"/>
+                        <WrapPanel x:Name="CornerSeg" Margin="0,4,0,0"/>
                         <DockPanel Margin="0,8,0,0">
                             <TextBlock x:Name="ScaleText" DockPanel.Dock="Right" Style="{StaticResource Num}" Width="48" TextAlignment="Right" VerticalAlignment="Center"/>
                             <Slider x:Name="Scale" Style="{StaticResource Slide}" Minimum="0.7" Maximum="2" SmallChange="0.05" LargeChange="0.1" ValueChanged="Scale_ValueChanged" AutomationProperties.Name="Gösterge boyutu"/>

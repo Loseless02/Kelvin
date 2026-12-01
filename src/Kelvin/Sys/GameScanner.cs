@@ -59,6 +59,8 @@ namespace Kelvin.Sys
                     string text = File.ReadAllText(acf);
                     string name = Field(text, "name"), dir = Field(text, "installdir");
                     if (name == null || dir == null || SteamSkip.IsMatch(name)) continue;
+                    // StateFlags bit 4 = fully installed; uninstalled games can leave a manifest and a folder behind
+                    if (int.TryParse(Field(text, "StateFlags"), out int flags) && (flags & 4) == 0) continue;
                     Add(found, name, Path.Combine(apps, "common", dir), "Steam");
                 }
             }

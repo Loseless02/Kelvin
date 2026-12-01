@@ -1,7 +1,5 @@
 using System;
-using System.Diagnostics;
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,15 +13,23 @@ namespace Kelvin.Ui
         public string Title => "Sürücü";
         public string Sub => "NVIDIA ekran kartı sürücüsünü kontrol et, indir ve kur.";
 
-        DriverInfo latest;
-        CancellationTokenSource cts;
-        bool busy;
+        const string NvidiaApp = @"C:\Program Files\NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe";
+        const string ControlPanel = @"shell:AppsFolder\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel";
+
+        DriverJob Job => Core.I.Driver;
+        bool checking;
 
         public DriverPage()
         {
             InitializeComponent();
             Studio.IsChecked = Core.I.S.StudioDriver;
-            Loaded += (s, e) => { if (latest == null && !busy) Check_Click(null, null); };
+            OpenApp.Visibility = File.Exists(NvidiaApp) ? Visibility.Visible : Visibility.Collapsed;
+            Loaded += (s, e) =>
+            {
+                Job.Changed += OnJob;
+                if (Job.Info == null && !Job.Busy) Check_Click(null, null); else Render();
+            };
+            Unloaded += (s, e) => Job.Changed -= OnJob;
         }
 
         public void Update(Snapshot s)
@@ -33,107 +39,92 @@ namespace Kelvin.Ui
             Gpu.Text = string.IsNullOrEmpty(s.GpuName) ? "NVIDIA kartı bulunamadı" : s.GpuName.Replace("NVIDIA ", "") + (s.HasBattery ? " · dizüstü" : "");
         }
 
+        void OnJob() => Dispatcher.BeginInvoke(new Action(Render));
+
+        /// <summary>Buttons follow the job, so reopening the window shows exactly where it is.</summary>
+        void Render()
+        {
+            var info = Job.Info;
+            var st = Job.State;
+            string installed = Core.I.Sensors.Nvml?.DriverVersion;
+            bool newer = info != null && DriverUpdate.IsNewer(info.Version, installed);
+
+            if (info != null)
+            {
+                Latest.Text = info.Version;
+                LatestInfo.Text = $"{TrDate(info.Date)} · {info.Size}";
+                NotesBtn.Visibility = Visibility.Visible;
+                Verdict.Text = st == DriverJob.St.Done ? "Sürücü kuruldu" : newer ? $"Yeni sürüm var: {info.Version}" : "Sürücü güncel";
+                VerdictSub.Text = st == DriverJob.St.Done ? "" : newer
+                    ? $"Kurulu {installed}. İndirme {info.Size}, kurulum birkaç dakika sürer."
+                    : "Kurulu sürüm NVIDIA'nın en yenisiyle aynı. İstersen yine de indirip yeniden kurabilirsin.";
+            }
+
+            bool idle = st == DriverJob.St.Idle || st == DriverJob.St.Failed || st == DriverJob.St.Done;
+            BothBtn.Visibility = info != null && idle ? Visibility.Visible : Visibility.Collapsed;
+            DownloadBtn.Visibility = info != null && idle ? Visibility.Visible : Visibility.Collapsed;
+            InstallBtn.Visibility = st == DriverJob.St.Ready ? Visibility.Visible : Visibility.Collapsed;
+            CancelBtn.Visibility = st == DriverJob.St.Downloading ? Visibility.Visible : Visibility.Collapsed;
+            CheckBtn.IsEnabled = !Job.Busy && !checking;
+            Studio.IsEnabled = Clean.IsEnabled = !Job.Busy;
+
+            Progress.Visibility = Job.Busy ? Visibility.Visible : Visibility.Collapsed;
+            Progress.IsIndeterminate = st == DriverJob.St.Installing;
+            Progress.Value = Job.Progress;
+            ProgressText.Text = st == DriverJob.St.Downloading ? $"İndiriliyor… %{Job.Progress * 100:0}" : Job.Message;
+        }
+
         async void Check_Click(object sender, RoutedEventArgs e)
         {
+            if (Job.Busy) { Render(); return; }
             Core.I.Sensors.EnsureGpu();
             var nv = Core.I.Sensors.Nvml;
-            if (nv == null || !nv.Ok) { Verdict.Text = "NVIDIA ekran kartı bulunamadı"; return; }
-            busy = true;
+            if (nv == null || !nv.Ok) { Verdict.Text = "NVIDIA ekran kartı bulunamadı"; VerdictSub.Text = "Sürücü güncelleme sadece NVIDIA kartlarda çalışır."; return; }
+            checking = true;
             CheckBtn.IsEnabled = false;
             Verdict.Text = "Kontrol ediliyor…";
             bool notebook = Core.I.Last.HasBattery, studio = Studio.IsChecked == true;
             string name = nv.Name;
             try
             {
-                latest = await Task.Run(() => DriverUpdate.Latest(name, notebook, studio));
-                Latest.Text = latest.Version;
-                LatestInfo.Text = $"{TrDate(latest.Date)} · {latest.Size}";
-                NotesBtn.Visibility = Visibility.Visible;
+                var info = await Task.Run(() => DriverUpdate.Latest(name, notebook, studio));
+                Job.SetInfo(info);
                 Core.I.S.LastDriverCheck = DateTime.Now.ToString("s");
                 Core.I.S.Save();
-                if (DriverUpdate.IsNewer(latest.Version, nv.DriverVersion))
-                {
-                    Verdict.Text = $"Yeni sürüm var: {latest.Version}";
-                    VerdictSub.Text = $"Kurulu {nv.DriverVersion}. İndirme {latest.Size}, kurulum birkaç dakika sürer.";
-                    InstallBtn.Visibility = Visibility.Visible;
-                }
-                else
-                {
-                    Verdict.Text = "Sürücü güncel";
-                    VerdictSub.Text = "Kurulu sürüm NVIDIA'nın en yenisiyle aynı.";
-                    InstallBtn.Visibility = Visibility.Collapsed;
-                }
             }
             catch (Exception ex)
             {
                 Verdict.Text = "Kontrol edilemedi";
                 VerdictSub.Text = ex is System.Net.WebException ? "İnternet bağlantısını kontrol et." : ex.Message;
             }
-            finally { CheckBtn.IsEnabled = true; busy = false; }
+            finally { checking = false; Render(); }
         }
 
-        async void Install_Click(object sender, RoutedEventArgs e)
+        async void Download_Click(object sender, RoutedEventArgs e) => await Job.Download(false, Clean.IsChecked == true);
+        async void Both_Click(object sender, RoutedEventArgs e) => await Job.Download(true, Clean.IsChecked == true);
+        async void Install_Click(object sender, RoutedEventArgs e) => await Job.Install(Clean.IsChecked == true);
+        void Cancel_Click(object sender, RoutedEventArgs e) => Job.Cancel();
+
+        void Notes_Click(object sender, RoutedEventArgs e)
         {
-            if (latest == null) return;
-            busy = true;
-            cts = new CancellationTokenSource();
-            InstallBtn.IsEnabled = CheckBtn.IsEnabled = false;
-            CancelBtn.Visibility = Progress.Visibility = Visibility.Visible;
-            Progress.Value = 0;
-            ProgressText.Text = "İndiriliyor…";
-            var info = latest;
-            bool clean = Clean.IsChecked == true;
-            string file = null;
-            try
-            {
-                file = await Task.Run(() => DriverUpdate.Download(info, p => Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    Progress.Value = p;
-                    ProgressText.Text = $"İndiriliyor… %{p * 100:0}";
-                })), cts.Token));
-                CancelBtn.Visibility = Visibility.Collapsed;
-                ProgressText.Text = "İmza kontrol ediliyor ve kuruluyor… ekran birkaç kez kararabilir.";
-                Progress.IsIndeterminate = true;
-                int code = await Task.Run(() => DriverUpdate.Install(file, clean));
-                Progress.IsIndeterminate = false;
-                Progress.Visibility = Visibility.Collapsed;
-                bool ok = code == 0 || code == 1; // 1 = done, reboot recommended
-                ProgressText.Text = ok ? (code == 1 ? "Kuruldu. Yeniden başlatman önerilir." : "Kuruldu.") : "Kurulum hata kodu verdi: " + code;
-                if (ok) { Verdict.Text = "Sürücü kuruldu: " + info.Version; InstallBtn.Visibility = Visibility.Collapsed; }
-            }
-            catch (OperationCanceledException) { ProgressText.Text = "İndirme iptal edildi."; }
-            catch (System.ComponentModel.Win32Exception) { ProgressText.Text = "Yönetici izni verilmedi, kurulum yapılmadı."; }
-            catch (Exception ex) { ProgressText.Text = ex.Message; }
-            finally
-            {
-                if (file != null) try { File.Delete(file); } catch { }
-                Progress.IsIndeterminate = false;
-                if (!ProgressText.Text.StartsWith("Kuruldu")) Progress.Visibility = Visibility.Collapsed;
-                CancelBtn.Visibility = Visibility.Collapsed;
-                InstallBtn.IsEnabled = CheckBtn.IsEnabled = true;
-                busy = false;
-            }
+            var url = Job.Info?.DetailsUrl;
+            if (url?.StartsWith("https://www.nvidia.com/") == true) Rec.Shell.Open(url);
         }
+
+        void OpenApp_Click(object sender, RoutedEventArgs e) => Rec.Shell.Open(NvidiaApp);
+        void OpenPanel_Click(object sender, RoutedEventArgs e) => Rec.Shell.Open(ControlPanel);
 
         static string TrDate(string nvidiaDate)
         {
             return DateTime.TryParseExact(nvidiaDate, "ddd MMM dd, yyyy", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d)
-                ? d.ToString("d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) : nvidiaDate;
-        }
-
-        void Cancel_Click(object sender, RoutedEventArgs e) => cts?.Cancel();
-
-        void Notes_Click(object sender, RoutedEventArgs e)
-        {
-            if (latest?.DetailsUrl?.StartsWith("https://www.nvidia.com/") == true) Rec.Shell.Open(latest.DetailsUrl);
+                ? d.ToString("d MMMM yyyy", L.Culture) : nvidiaDate;
         }
 
         void Studio_Click(object sender, RoutedEventArgs e)
         {
             Core.I.S.StudioDriver = Studio.IsChecked == true;
             Core.I.S.Save();
-            latest = null;
-            InstallBtn.Visibility = Visibility.Collapsed;
+            Applied.Show(Core.I.S.StudioDriver ? "Studio sürücüsü aranacak" : "Game Ready sürücüsü aranacak");
             Check_Click(null, null);
         }
     }

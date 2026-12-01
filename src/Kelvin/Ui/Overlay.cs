@@ -110,7 +110,7 @@ namespace Kelvin.Ui
             if (items != builtItems || compact != builtCompact) Build(items, compact);
             bool hasFps = !double.IsNaN(s.Fps);
             Set("fps", hasFps ? Fmt.N0(s.Fps) : "—");
-            Set("low", hasFps ? "%1 " + Fmt.N0(s.FpsLow1) : "");
+            Set("low", hasFps ? L.F("%1 {0}", Fmt.N0(s.FpsLow1)) : "");
             Set("ms", hasFps ? Fmt.N1(s.FrameMs) + " ms" : "");
             Set("cpuT", Fmt.Deg(s.CpuTemp));
             Set("cpuL", Fmt.Pct(s.CpuLoad));
@@ -157,26 +157,22 @@ namespace Kelvin.Ui
             };
         }
 
-        public void Apply(Snapshot s, Sys.Settings st)
+        public void Apply(Snapshot s, Sys.Settings st, System.Drawing.Rectangle screen)
         {
             View.LayoutTransform = new ScaleTransform(st.OverlayScale, st.OverlayScale);
             View.Update(s, st.OverlayItems, st.OverlayCompact);
-            Place(st.OverlayCorner);
+            Place(st.OverlayCorner, screen);
         }
 
-        /// <summary>Corner of the monitor the game is on, in device pixels.</summary>
-        void Place(int corner)
+        /// <summary>Corner of the given monitor, in device pixels.</summary>
+        void Place(int corner, System.Drawing.Rectangle r)
         {
             if (hwnd == IntPtr.Zero) return;
-            IntPtr fg = Native.GetForegroundWindow();
-            var mi = new Native.MONITORINFO { cbSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(Native.MONITORINFO)) };
-            if (!Native.GetMonitorInfo(Native.MonitorFromWindow(fg != IntPtr.Zero ? fg : hwnd, 2), ref mi)) return;
             UpdateLayout();
             var src = PresentationSource.FromVisual(this);
             double sx = src?.CompositionTarget?.TransformToDevice.M11 ?? 1, sy = src?.CompositionTarget?.TransformToDevice.M22 ?? 1;
             int w = (int)Math.Ceiling(ActualWidth * sx), h = (int)Math.Ceiling(ActualHeight * sy);
             int m = (int)(14 * sx);
-            var r = mi.rcMonitor;
             int x = corner == 1 || corner == 3 ? r.Right - w - m : r.Left + m;
             int y = corner >= 2 ? r.Bottom - h - m : r.Top + m;
             Native.SetWindowPos(hwnd, Native.HWND_TOPMOST, x, y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW);

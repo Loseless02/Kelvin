@@ -71,6 +71,9 @@ namespace Kelvin
                     foreach (var d in mics) Line($"  mic     {(d.IsDefault ? "*" : " ")} {d.Name}");
                     Line("  ffmpeg: " + (Rec.FfmpegTool.Find() ?? "none"));
                     var st = new Settings { ReplayOn = true, ReplaySeconds = 30, ReplayFps = 60, ReplayQuality = 1, ReplayFolder = Path.Combine(Path.GetTempPath(), "kelvin-replay-test") };
+                    int hi = Array.IndexOf(args, "--height"), fi = Array.IndexOf(args, "--rate");
+                    if (hi >= 0) st.ReplayHeight = int.Parse(args[hi + 1]);
+                    if (fi >= 0) st.ReplayFps = int.Parse(args[fi + 1]);
                     int di = Array.IndexOf(args, "--display");
                     if (di >= 0 && di + 1 < args.Length) st.ReplayDisplay = args[di + 1];
                     using (var rp = new Rec.Replay())
@@ -174,6 +177,9 @@ namespace Kelvin
                         var fps = NvDrs.Read(exe, NvDrs.FpsLimit);
                         var pw = NvDrs.Read(exe, NvDrs.PowerMode);
                         Check(fps == 77 && pw == 1, $"NVIDIA profile write/read (fps={fps}, power={pw})");
+                        NvDrs.Apply(exe, (NvDrs.TextureQuality, NvDrs.TextureQualityValues[2]), (NvDrs.AnisoSelector, 1u), (NvDrs.AnisoLevel, 8u), (NvDrs.Fxaa, 1u), (NvDrs.ShaderCache, 1u));
+                        Check(NvDrs.Read(exe, NvDrs.TextureQuality) == NvDrs.TextureQualityValues[2] && NvDrs.Read(exe, NvDrs.AnisoLevel) == 8
+                              && NvDrs.Read(exe, NvDrs.Fxaa) == 1 && NvDrs.Read(exe, NvDrs.ShaderCache) == 1, "NVIDIA texture/aniso/FXAA/shader cache write/read");
                         NvDrs.Apply(exe, (NvDrs.FpsLimit, (uint?)null));
                         Line("  after reset fps=" + NvDrs.Read(exe, NvDrs.FpsLimit));
                         Check(NvDrs.RemoveOwnProfile(exe), "NVIDIA test profile removed");

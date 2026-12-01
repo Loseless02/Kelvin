@@ -26,6 +26,8 @@ namespace Kelvin.Ui
         public string Mem { get; private set; }
         public string Info { get; private set; }
         public Brush CpuBrush { get; private set; }
+        public ImageSource Icon { get; private set; }
+        public void SetIcon(ImageSource img) { Icon = img; Raise(nameof(Icon)); }
         public event PropertyChangedEventHandler PropertyChanged;
 
         public void Set(double cpu, double mem, string info)
@@ -86,6 +88,7 @@ namespace Kelvin.Ui
                     row = new ProcRow { Key = key, Name = first.Name };
                     byKey[key] = row;
                     rows.Add(row);
+                    LoadIcon(row, first.Pid);
                 }
                 row.Pids = g.Select(p => p.Pid).ToList();
                 int n = row.Pids.Count;
@@ -98,6 +101,22 @@ namespace Kelvin.Ui
             }
             Summary.Text = $"{procs.Count} süreç · CPU {Fmt.Pct(s.CpuLoad)} · Bellek {Fmt.Gb(s.RamUsedMb)} / {Fmt.Gb(s.RamTotalMb)}";
         }
+
+        // Exe icons, looked up off the UI thread and cached per program name.
+        static readonly Dictionary<string, ImageSource> iconByName = new Dictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
+
+        void LoadIcon(ProcRow row, int pid)
+        {
+            lock (iconByName) if (iconByName.TryGetValue(row.Name, out var known)) { row.SetIcon(known); return; }
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+            {
+                var img = Icons.Get(Native.ProcessPath(pid));
+                lock (iconByName) iconByName[row.Name] = img;
+                if (img != null) Dispatcher.BeginInvoke(new Action(() => row.SetIcon(img)));
+            });
+        }
+
+        void TaskMgr_Click(object sender, RoutedEventArgs e) => Rec.Shell.Run("taskmgr.exe");
 
         void Group_Click(object sender, RoutedEventArgs e)
         {
@@ -172,7 +191,7 @@ namespace Kelvin.Ui
             var menu = new ContextMenu { PlacementTarget = Prio, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
             foreach (var (label, cls) in ProcessList.Priorities)
             {
-                var mi = new MenuItem { Header = label };
+                var mi = new MenuItem { Header = L.T(label) };
                 mi.Click += (s2, e2) =>
                 {
                     string err = null;

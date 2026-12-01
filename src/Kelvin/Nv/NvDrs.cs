@@ -14,6 +14,11 @@ namespace Kelvin.Nv
         public const uint VSync = 0x00A879CF;         // VSYNCMODE_ID
         public const uint PreRender = 0x007BA09E;     // PRERENDERLIMIT_ID: 0 app, 1 = "Low latency mode: On"
         public const uint VSyncApp = 0x60925292, VSyncOff = 0x08416747, VSyncOn = 0x47814940;
+        public const uint TextureQuality = 0x00CE2691;   // QUALITY_ENHANCEMENTS_ID
+        public static readonly uint[] TextureQualityValues = { 0xFFFFFFF6, 0x00000000, 0x0000000A, 0x00000014 };
+        public const uint AnisoSelector = 0x10D2BB16, AnisoLevel = 0x101E61A9; // selector 1 = user level
+        public const uint Fxaa = 0x1074C972;
+        public const uint ShaderCache = 0x00198FFF;
 
         [DllImport("nvapi64.dll", EntryPoint = "nvapi_QueryInterface", CallingConvention = CallingConvention.Cdecl)]
         static extern IntPtr QueryInterface(uint id);

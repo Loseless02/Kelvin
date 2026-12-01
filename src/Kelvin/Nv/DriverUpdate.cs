@@ -64,9 +64,20 @@ namespace Kelvin.Nv
                 && a > b;
         }
 
-        public static string DownloadDir => Path.Combine(Path.GetTempPath(), "Kelvin");
+        public static string DownloadDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kelvin", "drivers");
 
-        /// <summary>Downloads the installer; only accepts files from NVIDIA's download host.</summary>
+        static string FileFor(DriverInfo info) => Path.Combine(DownloadDir, Path.GetFileName(new Uri(info.Url).LocalPath));
+
+        /// <summary>The installer if it was already downloaded completely, else null.</summary>
+        public static string Existing(DriverInfo info)
+        {
+            try { string f = FileFor(info); return File.Exists(f) ? f : null; } catch { return null; }
+        }
+
+        /// <summary>
+        /// Downloads the installer from NVIDIA's download host only. Resumes a half-finished
+        /// download (HTTP Range) and keeps the finished file until it is installed.
+        /// </summary>
         public static string Download(DriverInfo info, Action<double> progress, CancellationToken ct)
         {
             var uri = new Uri(info.Url);
@@ -74,30 +85,40 @@ namespace Kelvin.Nv
                 throw new InvalidOperationException("Beklenmeyen indirme adresi: " + uri.Host);
 
             Directory.CreateDirectory(DownloadDir);
+            string file = FileFor(info), part = file + ".part";
+            if (File.Exists(file)) return file;
+            // older driver installers are of no use once a newer one is wanted
+            foreach (var old in Directory.GetFiles(DownloadDir))
+                if (!string.Equals(old, part, StringComparison.OrdinalIgnoreCase)) try { File.Delete(old); } catch { }
+
             var drive = new DriveInfo(Path.GetPathRoot(DownloadDir));
             if (drive.AvailableFreeSpace < 3L * 1024 * 1024 * 1024)
                 throw new InvalidOperationException("Diskte en az 3 GB boş yer gerekli (indirme + kurulum açılması).");
 
-            string file = Path.Combine(DownloadDir, Path.GetFileName(uri.LocalPath));
-            string part = file + ".part";
+            long have = File.Exists(part) ? new FileInfo(part).Length : 0;
             var req = (HttpWebRequest)WebRequest.Create(uri);
             req.UserAgent = "Kelvin";
-            using (var resp = req.GetResponse())
+            if (have > 0) req.AddRange(have);
+            using (var resp = (HttpWebResponse)req.GetResponse())
             using (var src = resp.GetResponseStream())
-            using (var dst = File.Create(part))
             {
-                long total = resp.ContentLength, done = 0;
-                var buf = new byte[1 << 16];
-                int n;
-                while ((n = src.Read(buf, 0, buf.Length)) > 0)
+                bool resumed = have > 0 && resp.StatusCode == HttpStatusCode.PartialContent;
+                if (!resumed) have = 0;
+                long total = resp.ContentLength + have, done = have;
+                using (var dst = new FileStream(part, resumed ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None))
                 {
-                    if (ct.IsCancellationRequested) { dst.Close(); File.Delete(part); ct.ThrowIfCancellationRequested(); }
-                    dst.Write(buf, 0, n);
-                    done += n;
-                    if (total > 0) progress?.Invoke((double)done / total);
+                    var buf = new byte[1 << 16];
+                    int n;
+                    while ((n = src.Read(buf, 0, buf.Length)) > 0)
+                    {
+                        ct.ThrowIfCancellationRequested();   // the .part stays; next time we continue from here
+                        dst.Write(buf, 0, n);
+                        done += n;
+                        if (total > 0) progress?.Invoke((double)done / total);
+                    }
                 }
+                if (resp.ContentLength > 0 && new FileInfo(part).Length < total) throw new IOException("İndirme yarıda kesildi, tekrar dene (kaldığı yerden devam eder).");
             }
-            if (File.Exists(file)) File.Delete(file);
             File.Move(part, file);
             return file;
         }

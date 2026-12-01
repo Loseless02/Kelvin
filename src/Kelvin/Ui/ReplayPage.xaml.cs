@@ -18,8 +18,8 @@ namespace Kelvin.Ui
         public string Sub => "Son dakikaları hep hafızada tut, kısayolla kaydet. Masaüstü ve oyun, sesli.";
 
         static readonly (string, int)[] Lengths = { ("30 sn", 30), ("1 dk", 60), ("2 dk", 120), ("5 dk", 300), ("10 dk", 600) };
-        static readonly (string, int)[] Qualities = { ("Düşük", 0), ("Orta", 1), ("Yüksek", 2), ("Çok yüksek", 3) };
-        static readonly int[] QualMbps = { 8, 15, 25, 40 };
+        static readonly (string, int)[] Resolutions = { ("Ekranın kendisi", 0), ("1440p (2K)", 1440), ("1080p", 1080), ("720p", 720), ("480p", 480) };
+        readonly Rec.LevelMeter outMeter = new Rec.LevelMeter(), micMeter = new Rec.LevelMeter();
 
         readonly DispatcherTimer restart = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
         bool loading = true;
@@ -32,14 +32,9 @@ namespace Kelvin.Ui
             InitializeComponent();
             On.IsChecked = S.ReplayOn;
             Segments.Build(LenSeg, Lengths, S.ReplaySeconds, v => { S.ReplaySeconds = v; Changed(); }, "Süre");
-            Segments.Build(QualSeg, Qualities, S.ReplayQuality, v => { S.ReplayQuality = v; Changed(); }, "Kalite");
-            Segments.Build(FpsSeg, new[] { ("30 FPS", 30), ("60 FPS", 60) }, S.ReplayFps <= 30 ? 30 : 60, v => { S.ReplayFps = v; Changed(); }, "Kare hızı");
-            Segments.Build(KeySeg, App.ReplayKeys.Select((k, i) => (k.Label, i)).ToArray(), S.ReplayHotkey, v =>
-            {
-                S.ReplayHotkey = v; S.Save();
-                App.Current.RegisterReplayHotkeys();
-                RefreshStatus();
-            }, "Kısayol");
+            Segments.Build(QualSeg, Resolutions, S.ReplayHeight, v => { S.ReplayHeight = v; Changed(); }, "Çözünürlük");
+            Segments.Build(FpsSeg, new[] { ("30 FPS", 30), ("60 FPS", 60), ("120 FPS", 120) }, S.ReplayFps <= 30 ? 30 : S.ReplayFps >= 120 ? 120 : 60, v => { S.ReplayFps = v; Changed(); }, "Kare hızı");
+            Unloaded += (s, e) => { outMeter.Stop(); micMeter.Stop(); };
             SysVol.Value = S.ReplaySysVolume;
             MicVol.Value = S.ReplayMicVolume;
             ShowCursor.IsChecked = S.ReplayCursor;
@@ -92,8 +87,10 @@ namespace Kelvin.Ui
 
         void UpdateCost()
         {
-            double mb = QualMbps[Math.Max(0, Math.Min(3, S.ReplayQuality))] * (S.ReplayFps <= 30 ? 0.65 : 1) * S.ReplaySeconds / 8.0;
-            CostText.Text = $"1080p'de yaklaşık {mb:0} MB geçici alan kullanır (kendi kendine döner, dolmaz). Kayıt ekran kartında kodlanır; oyuna etkisi çok küçük.";
+            int h = S.ReplayHeight > 0 ? S.ReplayHeight : 1080;
+            double mb = Replay.Kbps(h * 16 / 9, h, S.ReplayFps) / 1000.0 * S.ReplaySeconds / 8.0;
+            CostText.Text = $"Yaklaşık {mb:0} MB geçici alan kullanır (kendi kendine döner, dolmaz). Kayıt ekran kartında kodlanır; oyuna etkisi çok küçük."
+                + (S.ReplayHeight > 0 ? " " + "Küçültme işlemcide yapılır: 'Ekranın kendisi'ne göre biraz daha fazla CPU kullanır." : "");
             CostText.Margin = new Thickness(0, 4, 0, 0);
         }
 
@@ -104,9 +101,9 @@ namespace Kelvin.Ui
             var r = Core.I.Replay;
             bool hasFfmpeg = FfmpegTool.FindCached() != null;
             FfmpegCard.Visibility = hasFfmpeg ? Visibility.Collapsed : Visibility.Visible;
-            var key = App.ReplayKeys[Math.Max(0, Math.Min(App.ReplayKeys.Length - 1, S.ReplayHotkey))];
-            KeyHint.Text = $"{key.Label} ile kaydet, {key.ToggleLabel} ile aç/kapat";
-            KeyWarn.Visibility = App.Current.ReplayHotkeyOk ? Visibility.Collapsed : Visibility.Visible;
+            string save = HotkeyActions.Keys(S, "replay.save"), toggle = HotkeyActions.Keys(S, "replay.toggle");
+            KeyHint.Text = (save.Length > 0 ? $"{save} ile kaydet" : "Kaydetme kısayolu yok") + (toggle.Length > 0 ? $", {toggle} ile aç/kapat" : "") + ". Kısayolları Ayarlar'dan değiştirebilirsin.";
+            KeyWarn.Visibility = App.Current.HotkeyTaken.Contains("replay.save") ? Visibility.Visible : Visibility.Collapsed;
             On.IsChecked = S.ReplayOn;
             SaveNow.IsEnabled = r.Now == Replay.State.Running;
             switch (r.Now)
@@ -128,10 +125,40 @@ namespace Kelvin.Ui
             S.ReplayOn = On.IsChecked == true;
             S.Save();
             Core.I.ApplyReplay();
+            Applied.Show(S.ReplayOn ? "Anlık tekrar açıldı" : "Anlık tekrar kapandı");
             RefreshStatus();
         }
 
         void SaveNow_Click(object sender, RoutedEventArgs e) => App.Current.SaveReplay();
+
+        void TestOut_Click(object sender, RoutedEventArgs e)
+        {
+            Meter(outMeter, OutMeter, TestOut, S.ReplayAudioOut, true);
+            MeterHint.Text = "Bir şey çal (müzik, video): çubuk oynuyorsa bu ses kayda girer.";
+            if (string.IsNullOrEmpty(S.ReplayAudioOut))
+                try { using (var sp = new System.Media.SoundPlayer(@"C:\Windows\Media\Windows Notify System Generic.wav")) sp.Play(); } catch { }
+        }
+
+        void TestMic_Click(object sender, RoutedEventArgs e)
+        {
+            Meter(micMeter, MicMeter, TestMic, S.ReplayMic, false);
+            MeterHint.Text = "Konuş: çubuk oynuyorsa mikrofon kayda girer.";
+        }
+
+        void Meter(Rec.LevelMeter m, ProgressBar bar, Button btn, string device, bool loopback)
+        {
+            if (device == "-") { MeterHint.Text = "Bu kaynak kapalı."; MeterHint.Visibility = Visibility.Visible; return; }
+            bar.Visibility = MeterHint.Visibility = Visibility.Visible;
+            btn.IsEnabled = false;
+            m.Start(device, loopback, 12,
+                v => Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (double.IsNaN(v)) { MeterHint.Text = "Cihaz açılamadı."; return; }
+                    bar.Value = Math.Sqrt(v); // perceptual: quiet sounds still move the bar
+                    bar.Foreground = v > 0.95 ? Fmt.Res("Hot") : Fmt.Res("Accent");
+                })),
+                () => Dispatcher.BeginInvoke(new Action(() => { btn.IsEnabled = true; bar.Visibility = Visibility.Collapsed; })));
+        }
 
         void OnClip(string file)
         {
@@ -153,7 +180,7 @@ namespace Kelvin.Ui
 
         void Folder_Click(object sender, RoutedEventArgs e)
         {
-            using (var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = "Kayıtların kaydedileceği klasör", SelectedPath = Core.I.Replay.Folder, ShowNewFolderButton = true })
+            using (var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = L.T("Kayıtların kaydedileceği klasör"), SelectedPath = Core.I.Replay.Folder, ShowNewFolderButton = true })
             {
                 if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
                 S.ReplayFolder = dlg.SelectedPath;
@@ -173,12 +200,13 @@ namespace Kelvin.Ui
             Changed();
         }
 
-        void Cursor_Click(object sender, RoutedEventArgs e) { S.ReplayCursor = ShowCursor.IsChecked == true; Changed(); }
+        void Cursor_Click(object sender, RoutedEventArgs e) { S.ReplayCursor = ShowCursor.IsChecked == true; Changed(); Applied.Show(S.ReplayCursor ? "İmleç kayda girer" : "İmleç kayda girmez"); }
 
         void Battery_Click(object sender, RoutedEventArgs e)
         {
             S.ReplayPauseOnBattery = Battery.IsChecked == true;
             S.Save();
+            Applied.Show(S.ReplayPauseOnBattery ? "Pilde duraklar" : "Pilde de kaydeder");
             Core.I.ApplyReplay();
         }
 

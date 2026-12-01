@@ -149,5 +149,10 @@ namespace Kelvin.Rec
         {
             try { Process.Start("explorer.exe", "\"" + target + "\""); } catch { }
         }
+
+        public static bool Run(string exe, string args = "")
+        {
+            try { Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = true }); return true; } catch { return false; }
+        }
     }
 }

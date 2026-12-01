@@ -22,6 +22,10 @@ namespace Kelvin.Sys
         [DataMember] public bool MaxPower;           // NVIDIA "Prefer maximum performance"
         [DataMember] public int VSync = -1;          // -1 app decides, 0 off, 1 on
         [DataMember] public string Source = "";      // Steam, Epic… when found by the scanner
+        [DataMember] public int TexQuality = -1;     // -1 driver, 0 high quality, 1 quality, 2 performance, 3 high performance
+        [DataMember] public int Aniso;               // 0 app decides, else 2/4/8/16
+        [DataMember] public int Fxaa = -1;           // -1 driver, 0 off, 1 on
+        [DataMember] public int ShaderCache = -1;    // -1 driver, 0 off, 1 on
 
         // DataContract skips constructors: start from the same defaults as new GameProfile().
         [OnDeserializing] void Defaults(StreamingContext c) { var d = new GameProfile(); foreach (var f in GetType().GetFields()) f.SetValue(this, f.GetValue(d)); }
@@ -40,6 +44,13 @@ namespace Kelvin.Sys
         [DataMember] public bool OverlayCompact;           // one line instead of a block
         [DataMember] public int OverlayItems = 0xFF;       // bit flags, see Overlay
         [DataMember] public bool CloseToTray = true;
+        [DataMember] public bool Animations = true;
+        [DataMember] public bool Tips = true;                     // mascot hover tips + page tips
+        [DataMember] public List<string> TipsSeen = new List<string>();
+        [DataMember] public string Theme = "night";               // night, black, graphite, ocean
+        [DataMember] public string Accent1 = "#34D399";
+        [DataMember] public string Accent2 = "";                  // "" = no gradient
+        [DataMember] public string Language = "";                 // "" = follow Windows, "tr", "en"
         [DataMember] public int BatteryLimit = 100;
         [DataMember] public bool StudioDriver;
         [DataMember] public string LastDriverCheck = "";
@@ -60,7 +71,10 @@ namespace Kelvin.Sys
         [DataMember] public string ReplayFolder = "";
         [DataMember] public bool ReplayCursor = true;
         [DataMember] public bool ReplayPauseOnBattery = true;
-        [DataMember] public int ReplayHotkey;               // 0 Alt+F10, 1 Ctrl+Alt+F10, 2 Alt+Shift+S
+        [DataMember] public int ReplayHotkey;               // old 0.1 setting, migrated into Hotkeys
+        [DataMember] public int ReplayHeight;               // 0 = screen's own resolution, else 1440/1080/720/480
+        [DataMember] public Dictionary<string, string> Hotkeys = new Dictionary<string, string>(); // action id -> "Ctrl+Shift+O"
+        [DataMember] public string OverlayScreen = "";      // "" = the game's screen, "*" = every screen, else \\.\DISPLAYn
 
         [OnDeserializing] void Defaults(StreamingContext c) { var d = new Settings(); foreach (var f in GetType().GetFields()) f.SetValue(this, f.GetValue(d)); }
 

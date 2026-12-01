@@ -1,33 +1,37 @@
 <UserControl x:Class="Kelvin.Ui.ModePicker"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <UniformGrid Columns="3">
-        <RadioButton x:Name="Silent" Style="{StaticResource ModeCard}" Tag="{StaticResource Silent}" Checked="Pick" AutomationProperties.Name="Sessiz mod">
+    <StackPanel>
+    <TextBlock x:Name="NotAsus" Style="{StaticResource Sub}" Visibility="Collapsed" Margin="0,0,0,8"
+               Text="Bu bilgisayarda ASUS kontrol sürücüsü yok; modlar yalnızca ASUS dizüstülerinde çalışır."/>
+    <UniformGrid x:Name="Cards" Columns="3">
+        <RadioButton x:Name="Silent" Style="{StaticResource ModeCard}" Tag="{DynamicResource Silent}" Checked="Pick" AutomationProperties.Name="Sessiz mod">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="8" Height="8" Fill="{StaticResource Silent}" VerticalAlignment="Center"/>
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource Silent}" VerticalAlignment="Center"/>
                     <TextBlock Text="Sessiz" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"/>
                 </StackPanel>
                 <TextBlock Text="Fanlar yavaş, düşük güç. Ders, film, pil." Style="{StaticResource Sub}" FontSize="12" Margin="0,4,0,0"/>
             </StackPanel>
         </RadioButton>
-        <RadioButton x:Name="Balanced" Style="{StaticResource ModeCard}" Tag="{StaticResource Balanced}" Checked="Pick" AutomationProperties.Name="Dengeli mod">
+        <RadioButton x:Name="Balanced" Style="{StaticResource ModeCard}" Tag="{DynamicResource Balanced}" Checked="Pick" AutomationProperties.Name="Dengeli mod">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="8" Height="8" Fill="{StaticResource Balanced}" VerticalAlignment="Center"/>
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource Balanced}" VerticalAlignment="Center"/>
                     <TextBlock Text="Dengeli" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"/>
                 </StackPanel>
                 <TextBlock Text="Günlük kullanım. Fan ihtiyaca göre." Style="{StaticResource Sub}" FontSize="12" Margin="0,4,0,0"/>
             </StackPanel>
         </RadioButton>
-        <RadioButton x:Name="Turbo" Style="{StaticResource ModeCard}" Tag="{StaticResource Turbo}" Checked="Pick" Margin="0" AutomationProperties.Name="Turbo mod">
+        <RadioButton x:Name="Turbo" Style="{StaticResource ModeCard}" Tag="{DynamicResource Turbo}" Checked="Pick" Margin="0" AutomationProperties.Name="Turbo mod">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="8" Height="8" Fill="{StaticResource Turbo}" VerticalAlignment="Center"/>
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource Turbo}" VerticalAlignment="Center"/>
                     <TextBlock Text="Turbo" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"/>
                 </StackPanel>
                 <TextBlock Text="En yüksek güç, fanlar hızlı. Oyun için." Style="{StaticResource Sub}" FontSize="12" Margin="0,4,0,0"/>
             </StackPanel>
         </RadioButton>
     </UniformGrid>
+    </StackPanel>
 </UserControl>

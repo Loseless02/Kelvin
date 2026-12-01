@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <Style x:Key="Item" TargetType="ListBoxItem">
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
@@ -13,9 +13,9 @@
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource Surface2}"/></Trigger>
-                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/></Trigger>
-                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Focus}"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Surface2}"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource AccentDim}"/></Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Focus}"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -31,7 +31,7 @@
         <!-- list -->
         <DockPanel Margin="0,0,16,0">
             <StackPanel DockPanel.Dock="Top">
-                <Border x:Name="DetectedBox" Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="Collapsed" BorderBrush="{StaticResource Accent}">
+                <Border x:Name="DetectedBox" Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="Collapsed" BorderBrush="{DynamicResource Accent}">
                     <StackPanel>
                         <TextBlock Text="Algılanan oyunlar" Style="{StaticResource CardTitle}"/>
                         <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Tam ekran çalışırken gördüm. Profil açmak için tıkla." Margin="0,2,0,8"/>
@@ -59,23 +59,24 @@
                                         <Button.Template>
                                             <ControlTemplate TargetType="Button">
                                                 <Border x:Name="b" Background="Transparent" CornerRadius="6">
-                                                    <TextBlock x:Name="t" Text="×" FontSize="16" Foreground="{StaticResource Text3}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
+                                                    <TextBlock x:Name="t" Text="×" FontSize="16" Foreground="{DynamicResource Text3}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="b" Property="Background" Value="{StaticResource Surface3}"/>
-                                                        <Setter TargetName="t" Property="Foreground" Value="{StaticResource Hot}"/>
+                                                        <Setter TargetName="b" Property="Background" Value="{DynamicResource Surface3}"/>
+                                                        <Setter TargetName="t" Property="Foreground" Value="{DynamicResource Hot}"/>
                                                     </Trigger>
                                                     <Trigger Property="IsKeyboardFocused" Value="True">
-                                                        <Setter TargetName="b" Property="Background" Value="{StaticResource Surface3}"/>
+                                                        <Setter TargetName="b" Property="Background" Value="{DynamicResource Surface3}"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Button.Template>
                                     </Button>
+                                    <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="24" Height="24" Margin="0,0,10,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     <StackPanel>
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Text3}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Text3}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                 </DockPanel>
                             </DataTemplate>
@@ -87,7 +88,7 @@
         </DockPanel>
 
         <!-- shown until a profile exists -->
-        <Border x:Name="Intro" Grid.Column="1" Style="{StaticResource Card}" VerticalAlignment="Top" MaxWidth="620" HorizontalAlignment="Left">
+        <Border x:Name="Intro" Grid.Column="1" Style="{StaticResource Card}" VerticalAlignment="Top">
             <StackPanel>
                 <TextBlock Text="Profil ne yapar?" Style="{StaticResource CardTitle}"/>
                 <TextBlock Style="{StaticResource Sub}" Margin="0,6,0,0" Text="Oyun açılınca: performans modunu (ör. Turbo) ve Windows güç modunu değiştirir, oyuna işlemci önceliği verir. Oyun kapanınca hepsini eski haline getirir."/>
@@ -151,6 +152,16 @@
                         </CheckBox>
                         <TextBlock Text="Dikey eşitleme (V-Sync)" Style="{StaticResource Label}" Margin="0,12,0,6"/>
                         <WrapPanel x:Name="VsyncSeg"/>
+                        <TextBlock Text="Doku filtreleme kalitesi" Style="{StaticResource Label}" Margin="0,8,0,6"/>
+                        <WrapPanel x:Name="TexSeg"/>
+                        <TextBlock Text="Anizotropik filtreleme" Style="{StaticResource Label}" Margin="0,8,0,6"/>
+                        <WrapPanel x:Name="AnisoSeg"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Uzaktaki zemin ve yolları netleştirir; modern kartlarda FPS'e etkisi çok azdır."/>
+                        <TextBlock Text="FXAA kenar yumuşatma" Style="{StaticResource Label}" Margin="0,10,0,6"/>
+                        <WrapPanel x:Name="FxaaSeg"/>
+                        <TextBlock Text="Gölgelendirici önbelleği" Style="{StaticResource Label}" Margin="0,8,0,6"/>
+                        <WrapPanel x:Name="CacheSeg"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Açıkken oyun ikinci açılışta daha az takılır."/>
                     </StackPanel>
                 </Border>
 

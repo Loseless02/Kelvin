@@ -21,6 +21,25 @@ namespace Kelvin
         public readonly Sensors Sensors = new Sensors();
         public readonly FpsMonitor Fps = new FpsMonitor();
         public readonly Rec.Replay Replay = new Rec.Replay();
+        public readonly Nv.DriverJob Driver = new Nv.DriverJob();
+        volatile bool gpuPaused;
+
+        /// <summary>The display driver is about to be replaced: let go of the GPU and the screen grabber.</summary>
+        public void BeginDriverInstall()
+        {
+            gpuPaused = true;
+            Sensors.ResetGpu();
+            ThreadPool.QueueUserWorkItem(_ => Replay.Stop());
+            Log.Write("driver install started");
+        }
+
+        public void EndDriverInstall()
+        {
+            Sensors.ResetGpu();      // the old nvml.dll handle points at the previous driver
+            gpuPaused = false;
+            ApplyReplay();
+            Log.Write("driver install finished");
+        }
         readonly ProcessList procs = new ProcessList();
         readonly Dispatcher ui;
         readonly Timer timer;
@@ -60,6 +79,7 @@ namespace Kelvin
         /// <summary>Re-applies the user's choices; ASUS firmware forgets some of them on reboot.</summary>
         public void ApplyStartupState()
         {
+            if (!Sensors.Acpi.Connected) return;   // not an ASUS laptop: nothing to restore
             ThreadPool.QueueUserWorkItem(_ =>
             {
                 if (S.AsusMode >= 0) SetMode(S.AsusMode, save: false);
@@ -73,7 +93,7 @@ namespace Kelvin
             bool active = UiVisible || OverlayShowing;
             try
             {
-                var snap = Sensors.Read(withGpu: active);
+                var snap = Sensors.Read(withGpu: active && !gpuPaused);
 
                 bool wantFps = Elevated && (UiVisible || OverlayArmed);
                 if (wantFps && !Fps.Running && Fps.Error == null) Fps.Start();
@@ -212,7 +232,7 @@ namespace Kelvin
         public void ApplyReplay(Snapshot s = null)
         {
             s = s ?? Last;
-            bool want = S.ReplayOn && !(S.ReplayPauseOnBattery && s.HasBattery && !s.OnAc);
+            bool want = S.ReplayOn && !gpuPaused && !(S.ReplayPauseOnBattery && s.HasBattery && !s.OnAc);
             var st = Replay.Now;
             if (want && (st == Rec.Replay.State.Off || st == Rec.Replay.State.Failed)) ThreadPool.QueueUserWorkItem(_ => Replay.Start(S));
             else if (!want && st != Rec.Replay.State.Off) ThreadPool.QueueUserWorkItem(_ => Replay.Stop());
@@ -241,8 +261,12 @@ namespace Kelvin
         // ---------- actions ----------
         public int CurrentMode => S.AsusMode;
 
+        /// <summary>ASUS firmware channel present (fan modes, battery limit).</summary>
+        public bool IsAsus => Sensors.Acpi.Connected;
+
         public bool SetMode(int mode, bool save = true, bool remember = true)
         {
+            if (!IsAsus) return false;
             bool ok = Sensors.Acpi.SetMode(mode);
             Log.Write($"mode {mode} ({(remember ? "user" : "game profile")}) -> {(ok ? "ok" : "FAILED")}");
             if (ok)

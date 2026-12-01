@@ -55,7 +55,7 @@ namespace Kelvin.Ui
         public static void Show(string title, string detail = null, bool error = false)
         {
             current?.Close();
-            current = new Toast(title, detail, (Brush)Application.Current.Resources[error ? "Hot" : "Accent"]);
+            current = new Toast(L.T(title), L.T(detail), (Brush)Application.Current.Resources[error ? "Hot" : "Accent"]);
             current.Closed += (s, e) => { if (current == s) current = null; };
             current.Show();
             current.timer.Start();

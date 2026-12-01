@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -22,27 +23,24 @@ namespace Kelvin.Ui
             Segments.Build(AcSeg, Modes, s.AutoModeAc, v => { s.AutoModeAc = v; s.Save(); }, "Prize takılınca");
             Segments.Build(BatSeg, Modes, s.AutoModeBattery, v => { s.AutoModeBattery = v; s.Save(); }, "Pile geçince");
             Segments.Build(LimitSeg, new[] { ("%60", 60), ("%80", 80), ("%100 (sınırsız)", 100) }, s.BatteryLimit, SetLimit, "Şarj sınırı");
-            CurveNote.Visibility = Core.I.Sensors.Acpi.SupportsFanCurves() ? Visibility.Collapsed : Visibility.Visible;
+            CurveNote.Visibility = Core.I.IsAsus && !Core.I.Sensors.Acpi.SupportsFanCurves() ? Visibility.Visible : Visibility.Collapsed;
+            LimitSeg.IsEnabled = AcSeg.IsEnabled = BatSeg.IsEnabled = Core.I.IsAsus;
+            if (!Core.I.IsAsus) LimitResult.Text = "ASUS dizüstülerinde çalışır.";
             RefreshServices();
-            Loaded += async (s2, e2) => await LoadPlans();
+            Loaded += async (s2, e2) => await LoadPlan();
+            IsVisibleChanged += async (s2, e2) => { if (IsVisible) await LoadPlan(); };
         }
 
-        System.Collections.Generic.List<PowerPlans.Plan> plans = new System.Collections.Generic.List<PowerPlans.Plan>();
-
-        async Task LoadPlans()
+        async Task LoadPlan()
         {
-            plans = await Task.Run(() => PowerPlans.List());
-            var items = new (string, int)[plans.Count];
-            int active = -1;
-            for (int i = 0; i < plans.Count; i++) { items[i] = (plans[i].Name, i); if (plans[i].Active) active = i; }
-            Segments.Build(PlanSeg, items, active, async i =>
-            {
-                var id = plans[i].Id;
-                bool ok = await Task.Run(() => PowerPlans.Activate(id));
-                if (!ok && Window.GetWindow(this) is MainWindow w) w.ShowToast("Plan değiştirilemedi");
-                await LoadPlans();
-            }, "Güç planı");
+            var plans = await Task.Run(() => PowerPlans.List());
+            var active = plans.Find(p => p.Active);
+            PlanText.Text = active == null ? "Aktif plan okunamadı."
+                : $"Aktif: {active.Name}." + (System.Text.RegularExpressions.Regex.IsMatch(active.Name, "saver|tasarruf", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                    ? " Bu plan oyunda işlemciyi kısabilir." : "");
         }
+
+        void PowerOptions_Click(object sender, RoutedEventArgs e) => Rec.Shell.Run("control.exe", "/name Microsoft.PowerOptions");
 
         void SetLimit(int pct)
         {
@@ -56,6 +54,7 @@ namespace Kelvin.Ui
         {
             Core.I.S.SyncWindowsPower = SyncWin.IsChecked == true;
             Core.I.S.Save();
+            Applied.Show(Core.I.S.SyncWindowsPower ? "Windows güç modu Kelvin'in moduyla değişecek" : "Windows güç moduna dokunulmayacak");
             int m = Core.I.EffectiveMode;
             if (Core.I.S.SyncWindowsPower && m >= 0) Task.Run(() => WinPower.Set(WinPower.FromAsusMode(m)));
         }
@@ -69,9 +68,16 @@ namespace Kelvin.Ui
 
         void RefreshServices()
         {
-            int n = AsusServices.Running();
-            SvcText.Text = n == 0 ? "ASUS servislerinin hiçbiri çalışmıyor." : $"{n} ASUS servisi arka planda çalışıyor.";
-            SvcStop.IsEnabled = n > 0;
+            var list = AsusServices.List();
+            int n = list.Count(x => x.Running);
+            SvcText.Text = list.Count == 0 ? "Bu bilgisayarda ASUS servisi yok." : n == 0 ? "ASUS servislerinin hiçbiri çalışmıyor." : $"{n} ASUS servisi arka planda çalışıyor:";
+            SvcList.ItemsSource = list.Select(x => new
+            {
+                x.Display, Desc = L.T(x.Desc),
+                State = L.T(x.Running ? "çalışıyor" : x.Manual ? "durduruldu" : "kapalı"),
+                Dot = x.Running ? Fmt.Res("Warm") : Fmt.Res("Text3"),
+            }).ToList();
+            SvcStop.IsEnabled = n > (KeepFn.IsChecked == true && list.Any(x => x.Running && x.Name == "ASUSOptimization") ? 1 : 0);
         }
 
         async void SvcStop_Click(object sender, RoutedEventArgs e) => await ToggleServices(true);
@@ -81,7 +87,8 @@ namespace Kelvin.Ui
         {
             SvcStop.IsEnabled = SvcStart.IsEnabled = false;
             SvcText.Text = disable ? "Durduruluyor… (yönetici izni istenecek)" : "Başlatılıyor… (yönetici izni istenecek)";
-            bool ok = await Task.Run(() => AsusServices.Toggle(disable));
+            bool keep = KeepFn.IsChecked == true;
+            bool ok = await Task.Run(() => AsusServices.Toggle(disable, keep));
             SvcStart.IsEnabled = true;
             RefreshServices();
             if (!ok) SvcText.Text += " İzin verilmedi.";

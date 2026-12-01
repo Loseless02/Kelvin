@@ -20,6 +20,19 @@ namespace Kelvin.Ui
             var s = Core.I.S;
             Segments.Build(ModeSeg, new[] { ("Kapalı", 0), ("Sadece oyunda", 1), ("Her zaman", 2) }, s.OverlayMode, v => { s.OverlayMode = v; Changed(); }, "Gösterge");
             Segments.Build(CornerSeg, new[] { ("Sol üst", 0), ("Sağ üst", 1), ("Sol alt", 2), ("Sağ alt", 3) }, s.OverlayCorner, v => { s.OverlayCorner = v; Changed(); }, "Köşe");
+            var screens = System.Windows.Forms.Screen.AllScreens;
+            var screenItems = new System.Collections.Generic.List<(string, int)> { ("Oyunun ekranı", 0) };
+            for (int i = 0; i < screens.Length; i++)
+                screenItems.Add(($"Ekran {i + 1} · {screens[i].Bounds.Width}×{screens[i].Bounds.Height}{(screens[i].Primary ? " (ana)" : "")}", i + 1));
+            if (screens.Length > 1) screenItems.Add(("Hepsi", 99));
+            int curScreen = s.OverlayScreen == "*" ? 99 : System.Array.FindIndex(screens, x => x.DeviceName == s.OverlayScreen) + 1;
+            Segments.Build(ScreenSeg, screenItems.ToArray(), curScreen, v =>
+            {
+                s.OverlayScreen = v == 0 ? "" : v == 99 ? "*" : screens[v - 1].DeviceName;
+                Changed();
+            }, "Gösterge ekranı");
+            string key = HotkeyActions.Keys(s, "overlay");
+            if (key.Length > 0) HotkeyNote.Text = key + " ile her an aç/kapat. " + HotkeyNote.Text;
             Scale.Value = s.OverlayScale;
             Compact.IsChecked = s.OverlayCompact;
             foreach (var cb in LogicalChecks(this)) cb.IsChecked = (s.OverlayItems & int.Parse((string)cb.Tag)) != 0;
@@ -55,6 +68,7 @@ namespace Kelvin.Ui
             Core.I.S.OverlayItems = items;
             Core.I.S.OverlayCompact = Compact.IsChecked == true;
             Changed();
+            Applied.Show("Gösterge içeriği güncellendi");
         }
 
         void Scale_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

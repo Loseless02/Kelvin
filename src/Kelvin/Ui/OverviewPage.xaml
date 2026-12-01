@@ -4,7 +4,7 @@
              xmlns:ui="clr-namespace:Kelvin.Ui">
     <UserControl.Resources>
         <Style x:Key="K" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Text2}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
             <Setter Property="Margin" Value="0,3"/>
         </Style>
         <Style x:Key="V" TargetType="TextBlock" BasedOn="{StaticResource Num}">
@@ -113,9 +113,9 @@
                         <TextBlock x:Name="FpsName" Style="{StaticResource Sub}" FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxWidth="260" HorizontalAlignment="Left"/>
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                             <TextBlock x:Name="Fps" Style="{StaticResource Big}" Text="—"/>
-                            <TextBlock Text="FPS" Foreground="{StaticResource Text3}" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="6,0,0,8"/>
+                            <TextBlock Text="FPS" Foreground="{DynamicResource Text3}" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="6,0,0,8"/>
                         </StackPanel>
-                        <TextBlock x:Name="FpsMore" Style="{StaticResource Num}" Foreground="{StaticResource Text2}"/>
+                        <TextBlock x:Name="FpsMore" Style="{StaticResource Num}" Foreground="{DynamicResource Text2}"/>
                     </StackPanel>
                     <Grid Grid.Column="1">
                         <ui:Spark x:Name="FpsSpark" Height="70" VerticalAlignment="Bottom" Floor="0"/>

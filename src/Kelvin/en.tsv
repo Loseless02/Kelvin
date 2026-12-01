@@ -1,0 +1,486 @@
+# Turkish<TAB>English. {0} {1}… match text built at runtime; parts are translated again on their own.
+Genel bakış	Overview
+Fan ve güç	Fans & power
+Görevler	Tasks
+Oyunlar	Games
+Oyun içi gösterge	In-game overlay
+Anlık tekrar	Instant replay
+Sürücü	Driver
+Ayarlar	Settings
+Mod	Mode
+FPS sayacı için yönetici izni ver	Allow admin for the FPS counter
+Oyun içi FPS, Windows'un olay kaydından okunur; bunu açmak için yönetici izni gerekir. Kelvin yeniden açılır.	In-game FPS is read from Windows' event trace, which needs admin rights. Kelvin restarts.
+uygulandı	applied
+Sıcaklıklar, yükler ve fanlar. Son iki dakika grafikte.	Temperatures, loads and fans. The last two minutes in the graphs.
+İşlemci	CPU
+Ekran kartı	Graphics card
+Bellek	Memory
+Fanlar	Fans
+Pil	Battery
+Oyun	Game
+Yük	Load
+Hız	Clock
+Aralık	Range
+Çekirdek	Core
+Güç	Power
+Kullanım	Usage
+En çok	Top
+İşlemci fanı	CPU fan
+Ekran kartı fanı	GPU fan
+{0} · {1} iş parçacığı	{0} · {1} threads
+{0} toplam	{0} total
+rpm · {0} mod	rpm · {0} mode
+NVIDIA kartı bulunamadı	No NVIDIA card found
+Performans modu	Performance mode
+Fan hızını ve işlemci/ekran kartı güç sınırını birlikte değiştirir.	Changes fan speed and the CPU/GPU power limits together.
+Sessiz	Silent
+Dengeli	Balanced
+Turbo	Turbo
+Sessiz mod	Silent mode
+Dengeli mod	Balanced mode
+Turbo mod	Turbo mode
+{0} mod	{0} mode
+Fanlar yavaş, düşük güç. Ders, film, pil.	Quiet fans, low power. Study, movies, battery.
+Günlük kullanım. Fan ihtiyaca göre.	Everyday use. Fans as needed.
+En yüksek güç, fanlar hızlı. Oyun için.	Highest power, fast fans. For games.
+Bu bilgisayarda ASUS kontrol sürücüsü yok; modlar yalnızca ASUS dizüstülerinde çalışır.	This PC has no ASUS control driver; modes only work on ASUS laptops.
+Prizde	Plugged in
+Pil yok	No battery
+Pilde · {0} çekiliyor	On battery · drawing {0}
+Şarj oluyor · {0}	Charging · {0}
+{0} · sınır %{1}	{0} · limit {1}%
+Oyun yok	No game
+%1 düşük {0} · kare {1} ms	1% low {0} · frame {1} ms
+FPS'i görmek için soldan yönetici izni ver. Oyuna hiçbir şey enjekte edilmez; anti-cheat ile güvenli.	Allow admin on the left to see FPS. Nothing is injected into the game; safe with anti-cheat.
+Bir oyun ya da 3D uygulama öne gelince FPS burada görünür.	FPS shows up here when a game or 3D app is in front.
+Mod, otomatik geçiş, pil sınırı ve Armoury Crate'in arka planı.	Mode, automatic switching, battery limit and Armoury Crate's background services.
+ASUS'un fan ve güç profilleri. Armoury Crate'teki modlarla aynı, ayar bilgisayarın kendisinde saklanır.	ASUS's fan and power profiles. The same modes as in Armoury Crate, stored in the laptop itself.
+Windows güç modunu da değiştir	Also change the Windows power mode
+Şu an Windows: {0}	Windows now: {0}
+En iyi güç verimliliği	Best power efficiency
+En iyi performans	Best performance
+bilinmiyor	unknown
+Windows güç planı	Windows power plan
+Güç seçeneklerini aç	Open power options
+Aktif plan okunamadı.	Couldn't read the active plan.
+Aktif: {0}.	Active: {0}.
+Aktif: {0}. Bu plan oyunda işlemciyi kısabilir.	Active: {0}. This plan can hold the CPU back in games.
+Otomatik geçiş	Automatic switching
+Şarj kablosu takılınca ya da çıkınca modu kendisi değiştirir. Oyun profili açıksa oyun kazanır.	Switches the mode when the charger is plugged in or pulled out. A running game profile wins.
+Prize takılınca	When plugged in
+Pile geçince	On battery
+Pil şarj sınırı	Battery charge limit
+Laptop hep prizdeyse %80 sınırı pilin ömrünü yıllarca uzatır. Yolculuktan önce %100'e al.	If the laptop lives on the charger, an 80% limit keeps the battery healthy for years. Set 100% before a trip.
+%100 (sınırsız)	100% (no limit)
+Şarj sınırı	Charge limit
+Pil %{0}'de şarjı durduracak. Kelvin her açılışta sınırı yeniden uygular.	The battery stops charging at {0}%. Kelvin re-applies the limit at every start.
+Sınır kaldırıldı.	Limit removed.
+Bu model şarj sınırını kabul etmedi.	This model didn't accept the charge limit.
+ASUS dizüstülerinde çalışır.	Works on ASUS laptops.
+Fan eğrisi	Fan curve
+Bu model elle fan eğrisi ayarını desteklemiyor (BIOS izin vermiyor). Fan hızını yukarıdaki mod belirler: en sessizi Sessiz, en serini Turbo.	This model doesn't support custom fan curves (the BIOS doesn't allow it). The mode above sets the fan speed: Silent is the quietest, Turbo the fastest.
+Armoury Crate arka planı	Armoury Crate background
+{0} ASUS servisi arka planda çalışıyor:	{0} ASUS services are running in the background:
+Bu bilgisayarda ASUS servisi yok.	This PC has no ASUS services.
+ASUS servislerinin hiçbiri çalışmıyor.	None of the ASUS services are running.
+çalışıyor	running
+durduruldu	stopped
+kapalı	off
+Fn tuşları servisini açık bırak	Keep the Fn keys service running
+Fn tuşları servisini (ASUS Optimization) açık bırak	Keep the Fn keys service (ASUS Optimization) running
+Fn+F5, parlaklık ve klavye ışığı tuşları bu servise bağlı. Kelvin'in modunu ezmez.	Fn+F5, brightness and keyboard light keys depend on it. It doesn't override Kelvin's mode.
+Servisleri durdur	Stop the services
+Geri aç	Restore
+Durdurunca Armoury Crate güncelleme yapmaz ve Kelvin'in modunu ezmez. Servisler 'elle başlat'a alınır, silinmez; 'Geri aç' her şeyi eski haline getirir. Kelvin'in kullandığı ASUS sürücüsüne dokunulmaz.	Once stopped, Armoury Crate stops updating and stops overriding Kelvin's mode. Services are set to manual start, not deleted; 'Restore' puts everything back. The ASUS driver Kelvin uses is left alone.
+Durduruluyor… (yönetici izni istenecek)	Stopping… (admin permission will be asked)
+Başlatılıyor… (yönetici izni istenecek)	Starting… (admin permission will be asked)
+{0} İzin verilmedi.	{0} Permission denied.
+Windows güç modu Kelvin'in moduyla değişecek	Windows power mode will follow Kelvin's mode
+Windows güç moduna dokunulmayacak	Windows power mode is left alone
+Armoury Crate'in ana servisi: modlar, ışıklar, güncellemeler	Armoury Crate's main service: modes, lights, updates
+Armoury Crate kontrol arayüzü	Armoury Crate control interface
+ROG duyuruları, canlı içerik ve indirmeler	ROG announcements, live content and downloads
+ASUS uygulamalarının ortak arka planı	Shared background for ASUS apps
+ASUS uygulamalarının sertifika kontrolü	Certificate checks for ASUS apps
+ASUS yazılımlarını indirip günceller	Downloads and updates ASUS software
+Güncelleme kontrolü	Update checks
+ASUS cihazlar arası geçiş	ASUS device switching
+MyASUS için sistem bilgisi toplar	Collects system info for MyASUS
+MyASUS sistem tanılama	MyASUS system diagnostics
+Telefon bağlantısı (yakın)	Phone link (nearby)
+Telefon bağlantısı (uzak)	Phone link (remote)
+Fn tuşları, parlaklık ve klavye ışığı tuşları	Fn keys, brightness and keyboard light keys
+Kapalı	Off
+Neyin işlemciyi ve belleği yediğini gör, gerekeni kapat.	See what's eating the CPU and memory, close what needs closing.
+Aynı adları birleştir	Group same names
+Süreç ara	Search processes
+Ara…	Search…
+Ad	Name
+Adet	Count
+Görevi sonlandır	End task
+Öncelik	Priority
+Dosya konumunu aç	Open file location
+Görev Yöneticisi	Task Manager
+{0} süreç · CPU {1} · Bellek {2} / {3}	{0} processes · CPU {1} · Memory {2} / {3}
+{0} kapatıldı	{0} closed
+{0}/{1} kapatıldı. {2}	{0}/{1} closed. {2}
+Sistem süreci! Yine de? Tekrar tıkla	System process! Still? Click again
+{0} süreç kapanacak. Tekrar tıkla	{0} processes will close. Click again
+Konum okunamadı (korumalı süreç)	Couldn't read the location (protected process)
+{0}: öncelik {1}	{0}: priority {1}
+Düşük	Low
+Normalin altı	Below normal
+Normal	Normal
+Normalin üstü	Above normal
+Yüksek	High
+düşük	low
+normalin altı	below normal
+normal	normal
+normalin üstü	above normal
+yüksek	high
+Erişim yok (yönetici izni ya da korumalı süreç)	No access (needs admin, or a protected process)
+Erişim yok	No access
+Kapatılamadı ({0})	Couldn't close ({0})
+Ayarlanamadı ({0})	Couldn't set ({0})
+Her oyun için mod, öncelik ve NVIDIA ayarları. Oyun açılınca kendiliğinden uygulanır.	Mode, priority and NVIDIA settings per game. Applied by themselves when the game starts.
+Algılanan oyunlar	Detected games
+Tam ekran çalışırken gördüm. Profil açmak için tıkla.	I saw these running fullscreen. Click to make a profile.
+Çalışan programdan ekle	Add a running program
+Oyunları otomatik bul	Find games automatically
+Dosyadan ekle (.exe)	Add from file (.exe)
+Steam, Epic, GOG, EA, Ubisoft, Rockstar, Riot, Battle.net ve Xbox oyunlarını tarar. Yanlış bulunanı × ile kaldır.	Scans Steam, Epic, GOG, EA, Ubisoft, Rockstar, Riot, Battle.net and Xbox games. Remove a wrong one with ×.
+Listeden kaldır	Remove from list
+{0} profilini kaldır	Remove the {0} profile
+Kaldırılanları geri getir ({0})	Bring back removed ones ({0})
+Henüz profil yok. Bir oyun ekle; açıldığında Kelvin ayarlarını kendisi uygular, kapanınca geri alır.	No profiles yet. Add a game; Kelvin applies its settings when it starts and undoes them when it closes.
+Profil ne yapar?	What does a profile do?
+Oyun açılınca: performans modunu (ör. Turbo) ve Windows güç modunu değiştirir, oyuna işlemci önceliği verir. Oyun kapanınca hepsini eski haline getirir.	When the game starts: switches the performance mode (e.g. Turbo) and the Windows power mode, and gives the game CPU priority. When it closes, everything goes back.
+Bir kere kaydedince: oyunu NVIDIA kartına bağlar, FPS sınırı, düşük gecikme ve V-Sync gibi NVIDIA Denetim Masası ayarlarını o oyuna özel yazar.	Once saved: ties the game to the NVIDIA card and writes NVIDIA Control Panel settings like FPS cap, low latency and V-Sync for that game only.
+En kolayı: oyunu aç, Kelvin'e dön, 'Çalışan programdan ekle'.	Easiest: start the game, come back to Kelvin, 'Add a running program'.
+Açık	On
+Oyun açılınca	When the game starts
+Oyun kapanınca önceki ayarlara döner.	Goes back to the previous settings when the game closes.
+Windows güç modu	Windows power mode
+İşlemci önceliği	CPU priority
+NVIDIA Denetim Masası'ndaki program ayarlarının aynısı. Kaydedince hemen yazılır, oyun bir sonraki açılışta kullanır.	The same as the program settings in NVIDIA Control Panel. Written as soon as you save; the game uses them next time it starts.
+NVIDIA kartını kullan	Use the NVIDIA card
+Windows'un grafik tercihi: oyun yanlışlıkla Intel ekran kartında açılmasın.	Windows' graphics preference: the game never starts on the Intel GPU by mistake.
+Dosya yolu gerekli: oyunu 'Dosyadan ekle' ile ekle.	Needs the file path: add the game with 'Add from file'.
+FPS sınırı	FPS cap
+Ekranın yenileme hızına ya da biraz altına sınırlamak ısıyı ve fan sesini ciddi düşürür.	Capping at or just below the screen's refresh rate cuts heat and fan noise a lot.
+Düşük gecikme modu	Low latency mode
+Ekran kartı en fazla bir kare önden hazırlar; nişan daha çabuk tepki verir.	The GPU prepares at most one frame ahead; aiming feels snappier.
+Maksimum performansı tercih et	Prefer maximum performance
+Kartın saat hızı düşmez; takılma azalır, ısı artar.	The GPU clock doesn't drop; less stutter, more heat.
+Dikey eşitleme (V-Sync)	Vertical sync (V-Sync)
+Doku filtreleme kalitesi	Texture filtering quality
+Anizotropik filtreleme	Anisotropic filtering
+Uzaktaki zemin ve yolları netleştirir; modern kartlarda FPS'e etkisi çok azdır.	Sharpens distant ground and roads; barely costs FPS on modern cards.
+FXAA kenar yumuşatma	FXAA anti-aliasing
+Gölgelendirici önbelleği	Shader cache
+Açıkken oyun ikinci açılışta daha az takılır.	When on, the game stutters less the second time it runs.
+Kaydet ve uygula	Save and apply
+Profili sil	Delete profile
+Değiştirme	Don't change
+Verimlilik	Efficiency
+Oyun seçsin	Let the game decide
+Sürücü seçsin	Let the driver decide
+Yüksek kalite	High quality
+Kalite	Quality
+Performans	Performance
+Yüksek performans	High performance
+Kaydedilmedi	Not saved
+Uygulanıyor…	Applying…
+Kaydedildi	Saved
+Kaydedildi, NVIDIA ayarı yazılamadı: {0}	Saved, but the NVIDIA setting couldn't be written: {0}
+Kaydedildi. Mod/öncelik bir sonraki açılışta.	Saved. Mode/priority apply on the next start.
+Emin misin? Tekrar tıkla	Sure? Click again
+Eklendi; mod ve öncelik oyun açılınca devrede. NVIDIA ayarları için Kaydet.	Added; mode and priority kick in when the game starts. Press Save for the NVIDIA settings.
+Oyunun .exe dosyasını seç	Choose the game's .exe
+Önce oyunu aç	Start the game first
+Taranıyor…	Scanning…
+Yeni oyun yok ({0} oyun zaten listede ya da kaldırılmış).	No new games ({0} games are already listed or were removed).
+{0} oyun eklendi. Açılınca Turbo ve öncelik devrede; NVIDIA ayarları için oyunu seçip Kaydet. Yanlış olanı × ile kaldır.	{0} games added. Turbo and priority kick in when one starts; pick a game and Save for NVIDIA settings. Remove wrong ones with ×.
+Tarama başarısız: {0}	Scan failed: {0}
+Kaldırılanlar bir sonraki taramada yeniden bulunur.	Removed games will be found again on the next scan.
+{0} · dosya yok	{0} · file missing
+{0} profili kaydedildi	{0} profile saved
+Oyun içi göstergeyi aç/kapat	Toggle the in-game overlay
+Anlık tekrarı kaydet	Save instant replay
+Anlık tekrarı aç/kapat	Toggle instant replay
+Sonraki performans modu	Next performance mode
+Kelvin'i aç	Open Kelvin
+Tuşa bas…  (Esc vazgeç, Del sil)	Press keys…  (Esc cancel, Del clear)
+Yok	None
+Ctrl, Alt ya da Shift ile birlikte bas	Press together with Ctrl, Alt or Shift
+{0} kısayolu	{0} hotkey
+{0}: kısayol kaldırıldı	{0}: hotkey removed
+başka bir program kullanıyor	another program uses it
+Mod değiştirilemedi: ASUS sürücüsü yanıt vermedi	Couldn't change mode: the ASUS driver didn't respond
+{0} mod, Windows güç modu da	{0} mode, Windows power mode too
+Oyunun köşesinde FPS, sıcaklık ve yük. Tıklamayı geçirir, odağı çalmaz.	FPS, temperature and load in the game's corner. Clicks pass through; it never steals focus.
+Ne zaman görünsün	When to show
+Gösterge tıklamayı geçirir, odağı çalmaz, oyuna hiçbir şey enjekte etmez.	The overlay lets clicks through, never steals focus and injects nothing into the game.
+{0} ile her an aç/kapat. {1}	{0} toggles it any time. {1}
+Sadece oyunda	Only in games
+Her zaman	Always
+FPS sayısı için Kelvin'e yönetici izni gerekli (sol alttaki bağlantı). İzin olmadan sıcaklıklar yine görünür.	The FPS number needs admin rights for Kelvin (link bottom-left). Temperatures show without it.
+Ekran, köşe ve boyut	Screen, corner and size
+Oyunun ekranı	The game's screen
+Ekran {0} · {1}×{2} (ana)	Screen {0} · {1}×{2} (main)
+Ekran {0} · {1}×{2}	Screen {0} · {1}×{2}
+Hepsi	All
+Sol üst	Top left
+Sağ üst	Top right
+Sol alt	Bottom left
+Sağ alt	Bottom right
+Gösterge boyutu	Overlay size
+Tek satır (sadece FPS ve sıcaklıklar)	Single line (FPS and temperatures only)
+Gösterilenler	What to show
+%1 düşük FPS	1% low FPS
+Kare süresi	Frame time
+Ekran kartı hız ve güç	GPU clock and power
+Video bellek	Video memory
+Bellek (RAM)	Memory (RAM)
+Fan	Fan
+Önizleme	Preview
+Canlı değerler. Oyunda seçtiğin köşede durur.	Live values. In a game it sits in the corner you chose.
+Gösterge	Overlay
+Gösterge ekranı	Overlay screen
+Köşe	Corner
+Gösterge içeriği güncellendi	Overlay content updated
+Son dakikaları hep hafızada tut, kısayolla kaydet. Masaüstü ve oyun, sesli.	Always keep the last minutes, save them with a hotkey. Desktop and games, with sound.
+Şimdi kaydet	Save now
+Kayıt klasörünü aç	Open clips folder
+Son kayıt: {0}	Last clip: {0}
+ffmpeg gerekli	ffmpeg needed
+Kayıt motoru olarak açık kaynak ffmpeg kullanılır. Bir kez indirilir (yaklaşık 200 MB), sağlama toplamı kontrol edilir.	The open-source ffmpeg does the recording. Downloaded once (about 200 MB), checksum verified.
+ffmpeg'i indir	Download ffmpeg
+Ne kadar ve nasıl	How much and how
+Geriye dönük süre	Length kept
+Çözünürlük	Resolution
+Ekranın kendisi	Screen's own
+Kare hızı	Frame rate
+Ekran	Screen
+Ana ekran {0}	Main screen {0}
+Ekran {0}	Screen {0}
+Yaklaşık {0} MB geçici alan kullanır (kendi kendine döner, dolmaz). Kayıt ekran kartında kodlanır; oyuna etkisi çok küçük.	Uses about {0} MB of temporary space (it rotates, it never fills up). Encoded on the graphics card; very little effect on games.
+Ses	Sound
+Kelvin cihazları sadece dinler; Windows'un varsayılan hoparlörünü ya da mikrofonunu asla değiştirmez.	Kelvin only listens to devices; it never changes Windows' default speakers or microphone.
+Bilgisayar sesi (oyun, müzik, Discord)	PC sound (games, music, Discord)
+Mikrofon	Microphone
+Dene	Test
+Windows varsayılanı	Windows default
+Windows varsayılanı ({0})	Windows default ({0})
+Bir şey çal (müzik, video): çubuk oynuyorsa bu ses kayda girer.	Play something (music, video): if the bar moves, this sound gets recorded.
+Konuş: çubuk oynuyorsa mikrofon kayda girer.	Speak: if the bar moves, the microphone gets recorded.
+Bu kaynak kapalı.	This source is off.
+Cihaz açılamadı.	Couldn't open the device.
+Bilgisayar sesi seviyesi	PC sound level
+Mikrofon seviyesi	Microphone level
+Kayıt yeri	Where clips go
+Klasör	Folder
+Değiştir	Change
+Kayıt klasörü	Clips folder
+Kayıtların kaydedileceği klasör	Folder for saved clips
+Kaydetme kısayolu başka bir programda kayıtlı (çoğunlukla NVIDIA uygulamasının anlık tekrarı). Ayarlar › Kısayollar'dan başka bir tuş seç.	The save hotkey is taken by another program (usually the NVIDIA app's instant replay). Pick another key in Settings › Hotkeys.
+Fare imlecini kayda kat	Include the mouse pointer
+Pildeyken duraklat	Pause on battery
+Kayıt ekran kartını uyanık tutar; pil hızlı biter. Şarja takınca kendisi devam eder.	Recording keeps the GPU awake and drains the battery. Resumes by itself on the charger.
+Kaydetme kısayolu yok	No save hotkey
+{0} ile kaydet	{0} saves
+{0}, {1} ile aç/kapat. Kısayolları Ayarlar'dan değiştirebilirsin.	{0}, {1} toggles. Change hotkeys in Settings.
+{0} ile kaydet. Kısayolları Ayarlar'dan değiştirebilirsin.	{0} saves. Change hotkeys in Settings.
+Kayıtta · {0}	Recording · {0}
+Son {0} tutuluyor · {1}	Keeping the last {0} · {1}
+Hata: {0}	Error: {0}
+Pildeyken duraklatıldı	Paused on battery
+Anlık tekrar açıldı	Instant replay on
+Anlık tekrar kapandı	Instant replay off
+İmleç kayda girer	Pointer is recorded
+İmleç kayda girmez	Pointer is not recorded
+Pilde duraklar	Pauses on battery
+Pilde de kaydeder	Records on battery too
+Hazır	Ready
+{0} sn	{0} s
+{0} dk	{0} min
+{0} dk {1} sn	{0} min {1} s
+30 sn	30 s
+1 dk	1 min
+2 dk	2 min
+5 dk	5 min
+10 dk	10 min
+Süre	Length
+Masaüstü	Desktop
+Kayıt	Clip
+Anlık tekrar kapalı	Instant replay is off
+Kelvin › Anlık tekrar'dan aç	Turn it on in Kelvin › Instant replay
+Anlık tekrar açık	Instant replay is on
+Son {0} tutulur.	The last {0} is kept.
+Son {0} tutulur. {1} ile kaydet.	The last {0} is kept. {1} saves.
+Son {0} kaydedildi	Saved the last {0}
+Kaydedilemedi	Couldn't save
+ffmpeg bulunamadı. 'ffmpeg'i indir' ile kur.	ffmpeg not found. Install it with 'Download ffmpeg'.
+Ekran bulunamadı	No screen found
+Hiçbir kodlayıcı çalışmadı. {0}	No encoder worked. {0}
+Başlıyor…	Starting…
+ffmpeg başlatılamadı: {0}	Couldn't start ffmpeg: {0}
+işlemci (x264)	CPU (x264)
+Kayıt sürekli duruyor: {0}	Recording keeps stopping: {0}
+Ekran yakalama koptu (ekran değişti ya da sürücü yenilendi), yeniden bağlanıyor…	Screen capture dropped (screen changed or driver updated), reconnecting…
+Anlık tekrar çalışmıyor	Instant replay isn't running
+ffmpeg yok	No ffmpeg
+Henüz kayıt birikmedi	Nothing recorded yet
+Birleştirilemedi: {0}	Couldn't join the clip: {0}
+ffmpeg sağlama toplamı bulunamadı	ffmpeg checksum not found
+ffmpeg indirmesi bozuk (sağlama toplamı uyuşmadı)	ffmpeg download is corrupt (checksum mismatch)
+Arşivde ffmpeg.exe yok	ffmpeg.exe missing from the archive
+NVIDIA ekran kartı sürücüsünü kontrol et, indir ve kur.	Check, download and install the NVIDIA graphics driver.
+Kurulu	Installed
+En yeni	Latest
+NVIDIA uygulamasını aç	Open the NVIDIA app
+NVIDIA Denetim Masası	NVIDIA Control Panel
+Kontrol edilmedi	Not checked
+Kelvin sürücüyü doğrudan NVIDIA'nın kendi indirme servisinden sorar. Hesap, uygulama ya da GeForce Experience gerekmez.	Kelvin asks NVIDIA's own download service directly. No account, app or GeForce Experience needed.
+Güncellemeyi kontrol et	Check for updates
+İndir ve kur	Download and install
+Sadece indir	Download only
+Kur	Install
+Durdur	Stop
+Sürüm notları	Release notes
+Seçenekler	Options
+Studio sürücüsü	Studio driver
+Oyun yerine kararlılığa odaklı, daha seyrek çıkan sürüm. Oyun oynuyorsan kapalı kalsın.	Focused on stability rather than games, released less often. Leave it off if you play games.
+Temiz kurulum	Clean install
+NVIDIA ayarlarını sıfırlar (Kelvin'in oyun ayarları dahil). Sadece sorun varsa aç.	Resets NVIDIA settings (Kelvin's game settings too). Only if something is wrong.
+İndirme yarıda kalırsa kaldığı yerden devam eder; pencereyi kapatmak indirmeyi durdurmaz. Kurulum sessiz yapılır, ekran birkaç kez kararır; o sırada Kelvin kapanmaz ve kendini yeniden başlatmaz. Dosyanın NVIDIA imzası kurmadan hemen önce kontrol edilir; imzasızsa kurulmaz. Kurulumdan sonra dosya silinir.	An interrupted download continues where it stopped; closing the window doesn't stop it. The install is silent and the screen goes black a few times; meanwhile Kelvin won't close or restart itself. NVIDIA's signature is checked right before installing; unsigned files are never installed. The file is deleted afterwards.
+{0} · dizüstü	{0} · laptop
+Sürücü kuruldu	Driver installed
+Yeni sürüm var: {0}	New version available: {0}
+Sürücü güncel	Driver is up to date
+Kurulu {0}. İndirme {1}, kurulum birkaç dakika sürer.	Installed {0}. Download {1}; installing takes a few minutes.
+Kurulu sürüm NVIDIA'nın en yenisiyle aynı. İstersen yine de indirip yeniden kurabilirsin.	The installed version is NVIDIA's latest. You can still download and reinstall it.
+İndiriliyor… %{0}	Downloading… {0}%
+İndiriliyor…	Downloading…
+NVIDIA ekran kartı bulunamadı	No NVIDIA graphics card found
+Sürücü güncelleme sadece NVIDIA kartlarda çalışır.	Driver updates only work with NVIDIA cards.
+Kontrol ediliyor…	Checking…
+Kontrol edilemedi	Couldn't check
+İnternet bağlantısını kontrol et.	Check your internet connection.
+Studio sürücüsü aranacak	Will look for the Studio driver
+Game Ready sürücüsü aranacak	Will look for the Game Ready driver
+İndirilmiş, kurulmaya hazır.	Downloaded, ready to install.
+İndirildi, kurulmaya hazır.	Downloaded, ready to install.
+İndirme durduruldu. Tekrar başlatınca kaldığı yerden devam eder.	Download paused. It continues from there when started again.
+Kuruluyor… ekran birkaç kez kararabilir. Kelvin bu sırada kapanmaz.	Installing… the screen may go black a few times. Kelvin won't close meanwhile.
+{0} kuruldu. Yeniden başlatman önerilir.	{0} installed. A restart is recommended.
+{0} kuruldu.	{0} installed.
+Kurulum hata kodu verdi: {0}. İndirilen dosya duruyor, tekrar deneyebilirsin.	The installer returned error code {0}. The downloaded file is kept; you can try again.
+Yönetici izni verilmedi, kurulum yapılmadı.	Admin permission wasn't given; nothing was installed.
+NVIDIA listesinde bulunamadı: {0}	Not in NVIDIA's list: {0}
+Sürücü bilgisi alınamadı	Couldn't get driver info
+Diskte en az 3 GB boş yer gerekli (indirme + kurulum açılması).	At least 3 GB of free disk space is needed (download + unpacking).
+İndirme yarıda kesildi, tekrar dene (kaldığı yerden devam eder).	The download was cut off; try again (it continues where it stopped).
+İmza doğrulanamadı, dosya silindi.	Signature couldn't be verified; the file was deleted.
+Dosya NVIDIA tarafından imzalanmamış: {0}	The file isn't signed by NVIDIA: {0}
+Beklenmeyen indirme adresi: {0}	Unexpected download address: {0}
+Sürücü işi bitene kadar Kelvin yeniden başlatılmaz.	Kelvin won't restart until the driver job is done.
+Sürücü kuruluyor	Driver is being installed
+Kelvin kurulum bitince kapanabilir.	Kelvin can close once the install is done.
+Başlangıç, tepsi ve hakkında.	Startup, tray and about.
+Windows ile başlat	Start with Windows
+Tepside sessizce açılır, yönetici izniyle (FPS için) ama her açılışta onay sormadan.	Starts quietly in the tray, with admin rights (for FPS) but without asking every time.
+Kapatınca tepside çalışmaya devam et	Keep running in the tray when closed
+Oyun profilleri, otomatik mod ve gösterge için gerekli. Pencere kapanınca neredeyse hiç kaynak kullanmaz.	Needed for game profiles, automatic modes and the overlay. Uses almost nothing once the window is closed.
+Değiştirilemedi (yönetici izni verilmedi).	Couldn't change it (admin permission wasn't given).
+Windows ile tepside başlar	Starts with Windows, in the tray
+Windows ile başlamaz	Doesn't start with Windows
+Kapatınca tepside kalır	Stays in the tray when closed
+Kapatınca tamamen çıkar	Quits when closed
+Görünüm	Appearance
+Tema	Theme
+Gece	Night
+Simsiyah	Pitch black
+Grafit	Graphite
+Okyanus	Ocean
+Vurgu rengi	Accent color
+Geçiş rengi (iki renkli tonlama)	Gradient color (two-color blend)
+Yazı renkleri temaya bağlıdır ve hep okunur kalır; çok koyu bir vurgu seçersen Kelvin onu okunur olana kadar açar.	Text colors belong to the theme and always stay readable; pick a very dark accent and Kelvin lightens it until it reads well.
+Tek renk	Single color
+İki renkli geçiş	Two-color gradient
+Geçiş yok	No gradient
+Animasyonlar	Animations
+Animasyonlar açık	Animations on
+Animasyonlar kapalı	Animations off
+İpuçları ve maskot	Tips and mascot
+Fareyle bir şeyin üstünde bekleyince minik buz küpü ne işe yaradığını söyler.	Rest the mouse on something and the little ice cube tells you what it does.
+İpuçları açık	Tips on
+İpuçları kapalı	Tips off
+İpucunu kapat	Close tip
+Dil / Language	Language / Dil
+Dil	Language
+Windows'a göre	Follow Windows
+Türkçe	Türkçe
+Kısayollar	Hotkeys
+Bir kutuya tıkla, istediğin tuşlara bas. Del ile sil. Oyunun içindeyken de çalışırlar.	Click a box and press the keys you want. Del clears. They also work inside games.
+Ölçümler	Measurements
+En düşük/en yüksek değerler Kelvin açıldığından beri tutulur.	Lowest/highest values are kept since Kelvin started.
+En düşük/yüksek değerleri sıfırla	Reset lowest/highest values
+En düşük/yüksek değerler sıfırlandı	Lowest/highest values reset
+Hakkında	About
+Ayar klasörünü aç	Open settings folder
+Kelvin {0}.{1}.{2} · {3} · {4} olarak çalışıyor	Kelvin {0}.{1}.{2} · {3} · running as {4}
+yönetici	admin
+normal kullanıcı	standard user
+Merhaba! Ben Kelvin. Fareyle bir şeyin üstünde biraz bekle, ne işe yaradığını söylerim.	Hi! I'm Kelvin. Rest the mouse on something for a moment and I'll tell you what it does.
+Fn tuşu yerine Ctrl+Shift+M ile modlar arasında geçebilirsin. Ayarlar › Kısayollar'dan değiştir.	Instead of the Fn key, Ctrl+Shift+M cycles the modes. Change it in Settings › Hotkeys.
+Bir satırı seçip Delete'e basmak da görevi kapatır.	Selecting a row and pressing Delete also ends the task.
+'Oyunları otomatik bul' ile başla; sonra oyuna tıklayıp FPS sınırını ayarla.	Start with 'Find games automatically', then click a game and set its FPS cap.
+FPS sayısı için Kelvin'e bir kez yönetici izni vermen yeterli.	Giving Kelvin admin rights once is enough for the FPS number.
+NVIDIA uygulamasında anlık tekrar açıksa Alt+F10'u o kapar; burada başka tuş seç.	If the NVIDIA app's instant replay is on, it grabs Alt+F10; pick another key here.
+İndirme yarıda kalırsa dert etme, kaldığı yerden devam eder.	If a download gets cut off, no worries: it continues where it stopped.
+Simsiyah tema OLED ekranlarda pil de kazandırır.	The pitch black theme also saves battery on OLED screens.
+Turbo fanları açar ve güç sınırını yükseltir. Film ya da ders için Sessiz yeter.	Turbo spins the fans up and raises the power limit. Silent is plenty for movies or study.
+Oyun öndeyken son iki dakikanın FPS'i burada çizilir.	With a game in front, the last two minutes of FPS are drawn here.
+Açıkken Turbo seçince Windows da 'En iyi performans'a geçer, Sessiz'de verimliliğe.	When on, Turbo also switches Windows to 'Best performance', Silent to efficiency.
+Laptop hep prizdeyse %80 seç: pil yıllarca daha sağlıklı kalır.	If the laptop is always plugged in, pick 80%: the battery stays healthy for years.
+Şarjı takınca hangi moda geçsin? Kapalı: dokunma.	Which mode when the charger goes in? Off: leave it.
+Armoury Crate'in arka plan servislerini durdurur. 'Geri aç' her şeyi eski haline getirir.	Stops Armoury Crate's background services. 'Restore' puts everything back.
+Açık kalsın: Fn+F5 ve parlaklık tuşları çalışmaya devam eder.	Leave it on: Fn+F5 and the brightness keys keep working.
+Seçili programı hemen kapatır. Kaydedilmemiş işler gider!	Closes the selected program right away. Unsaved work is lost!
+Açıkken aynı programın parçaları tek satırda toplanır (Chrome gibi).	When on, a program's many processes share one row (like Chrome).
+Yüksek öncelik oyuna işlemciyi önce verir. Sistem programlarına dokunma.	High priority gives the CPU to the game first. Leave system programs alone.
+Steam, Epic, GOG ve diğerlerindeki oyunları bulur. Yanlış bulduğunu × ile at.	Finds games on Steam, Epic, GOG and others. Throw out a wrong one with ×.
+FPS'i ekranın Hz'ine sınırlamak ısıyı ve fan sesini ciddi düşürür.	Capping FPS at the screen's Hz cuts heat and fan noise a lot.
+Nişan daha çabuk tepki verir. Rekabetçi oyunlarda aç.	Aiming responds faster. Turn it on for competitive games.
+NVIDIA ayarlarını sürücüye yazar. Mod ve öncelik oyun açılınca devreye girer.	Writes the NVIDIA settings to the driver. Mode and priority kick in when the game starts.
+'Oyunun ekranı': gösterge, oyun hangi monitördeyse orada çıkar.	'The game's screen': the overlay shows on whichever monitor the game is on.
+Tek satır: sadece FPS ve sıcaklıklar, ekranda daha az yer kaplar.	Single line: just FPS and temperatures, takes less room.
+Açıkken son dakikalar hep hafızada tutulur; kısayolla kaydedersin.	When on, the last minutes are always kept; save them with a hotkey.
+Bir şey çal: çubuk oynuyorsa oyun sesi kayda girer.	Play something: if the bar moves, game sound gets recorded.
+Düşük çözünürlük daha küçük dosya demek. Kayıt GPU'da yapılır, FPS'e etkisi azdır.	Lower resolution means smaller files. Recording runs on the GPU and barely touches FPS.
+İndirir, NVIDIA imzasını kontrol eder ve sessizce kurar. Ekran birkaç kez kararır.	Downloads, checks NVIDIA's signature and installs silently. The screen goes black a few times.
+Sadece indirir. Bitince düğme 'Kur' olur; istediğin zaman kurarsın.	Only downloads. When done the button becomes 'Install'; install whenever you like.
+Sorun yoksa kapalı bırak: tüm NVIDIA ayarlarını sıfırlar.	Leave it off unless something is wrong: it resets all NVIDIA settings.
+Windows açılınca Kelvin tepside sessizce başlar, pencere açılmaz.	When Windows starts, Kelvin starts quietly in the tray, no window.
+Kapatınca tepside kalır; oyun profilleri ve kısayollar çalışmaya devam eder.	Stays in the tray when closed; game profiles and hotkeys keep working.
+Göstergeyi aç/kapat	Toggle overlay
+Anlık tekrar aç/kapat	Toggle instant replay
+Çıkış	Exit
+Mod değiştirilemedi	Couldn't change mode
+ASUS sürücüsü yanıt vermedi	The ASUS driver didn't respond
+{0} algılandı, profil uygulandı	{0} detected, profile applied
+{0}: ayarlar geri alındı	{0}: settings restored
+Şarja takıldı	Plugged in
+Pile geçildi	On battery
+Vurgu rengi	Accent color
+Kaldır	Remove
+· dosya yok	· file missing
+%1 {0}	1% {0}
+dosya yok	file missing
+Yaklaşık {0} MB geçici alan kullanır (kendi kendine döner, dolmaz). Kayıt ekran kartında kodlanır; oyuna etkisi çok küçük. Küçültme işlemcide yapılır: 'Ekranın kendisi'ne göre biraz daha fazla CPU kullanır.	Uses about {0} MB of temporary space (it rotates, it never fills up). Encoded on the graphics card; very little effect on games. Downscaling runs on the CPU: a bit more CPU than 'Screen's own'.
+%60	60%
+%80	80%
+# last resort: "label: value" from setting confirmations
+{0}: {1}	{0}: {1}
+{0} · {1}	{0} · {1}

@@ -19,20 +19,12 @@ namespace Kelvin
         EventWaitHandle showSignal;
         Core core;
         MainWindow main;
-        OverlayWindow overlay;
+        readonly System.Collections.Generic.List<OverlayWindow> overlays = new System.Collections.Generic.List<OverlayWindow>();
         WinForms.NotifyIcon tray;
         HwndSource hotkeys;
         bool overlayToggledOff, overlayForcedOn;
-        const int HotkeyOverlay = 1, HotkeySave = 2, HotkeyToggle = 3;
-        /// <summary>Save hotkey, and the toggle hotkey that goes with it.</summary>
-        public static readonly (string Label, uint Mods, uint Vk, string ToggleLabel, uint ToggleMods, uint ToggleVk)[] ReplayKeys =
-        {
-            ("Alt+F10", 0x1, 0x79, "Alt+Shift+F10", 0x5, 0x79),
-            ("Ctrl+Alt+F10", 0x3, 0x79, "Ctrl+Alt+Shift+F10", 0x7, 0x79),
-            ("Alt+Shift+S", 0x5, 0x53, "Alt+Shift+R", 0x5, 0x52),
-        };
-        /// <summary>False when another program (often the NVIDIA overlay) owns the save hotkey.</summary>
-        public bool ReplayHotkeyOk { get; private set; }
+        /// <summary>Hotkey actions Windows refused because another program owns that key.</summary>
+        public readonly System.Collections.Generic.HashSet<string> HotkeyTaken = new System.Collections.Generic.HashSet<string>();
 
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint SetErrorMode(uint mode);
 
@@ -47,6 +39,8 @@ namespace Kelvin
             if (args.Length > 0 && args[0] == "--shots")
             {
                 core = new Core(Dispatcher);
+                Themes.Apply(core.S);
+                L.Load(core.S.Language);
                 Screenshots.Run(args.Length > 1 ? args[1] : ".", Dispatcher, () => Shutdown());
                 return;
             }
@@ -65,6 +59,8 @@ namespace Kelvin
             Log.Write($"start {typeof(App).Assembly.GetName().Version} elevated={Native.IsElevated()} args={string.Join(" ", args)}");
 
             core = new Core(Dispatcher);
+            Themes.Apply(core.S);
+            L.Load(core.S.Language);
             core.ApplyStartupState();
             core.Sampled += OnSample;
             core.ModeChanged += UpdateTrayMenu;
@@ -94,6 +90,11 @@ namespace Kelvin
             if (main == null)
             {
                 main = new MainWindow();
+                main.Closing += (s, e) =>
+                {
+                    // Mid-download/install the window only hides, so the progress is still there when reopened.
+                    if (core.Driver.Busy) { e.Cancel = true; main.Hide(); core.UiVisible = false; }
+                };
                 main.Closed += (s, e) =>
                 {
                     main = null;
@@ -104,6 +105,7 @@ namespace Kelvin
                 main.StateChanged += (s, e) => core.UiVisible = main.WindowState != WindowState.Minimized;
                 main.Show();
             }
+            if (!main.IsVisible) main.Show();
             if (main.WindowState == WindowState.Minimized) main.WindowState = WindowState.Normal;
             main.Activate();
             core.UiVisible = true;
@@ -113,6 +115,7 @@ namespace Kelvin
         public static void RestartElevated(string args)
         {
             var app = Current;
+            if (app.core.Driver.Busy) { app.main?.ShowToast("Sürücü işi bitene kadar Kelvin yeniden başlatılmaz."); return; }
             string exe = Process.GetCurrentProcess().MainModule.FileName;
             app.single?.ReleaseMutex(); app.single?.Dispose(); app.single = null;
             try
@@ -126,11 +129,30 @@ namespace Kelvin
             }
         }
 
+        /// <summary>New language: rebuild the tray menu and reopen the window on the same page.</summary>
+        public void Relocalize()
+        {
+            tray.ContextMenuStrip.Items.Clear();
+            BuildTrayMenu(tray.ContextMenuStrip);
+            if (main == null) return;
+            var old = main;
+            main = null;
+            old.Closed += (s, e) => OpenMain("settings");
+            core.UiVisible = false;
+            old.Close();
+        }
+
         public void ExitApp()
         {
+            if (core != null && core.Driver.State == Nv.DriverJob.St.Installing)
+            {
+                Toast.Show("Sürücü kuruluyor", "Kelvin kurulum bitince kapanabilir.");
+                return;
+            }
             if (tray != null) { tray.Visible = false; tray.Dispose(); tray = null; }
-            if (hotkeys != null) { Native.UnregisterHotKey(hotkeys.Handle, HotkeyOverlay); hotkeys.Dispose(); }
-            overlay?.Close();
+            if (hotkeys != null) { for (int i = 0; i < HotkeyActions.All.Length; i++) Native.UnregisterHotKey(hotkeys.Handle, i + 1); hotkeys.Dispose(); }
+            foreach (var o in overlays) o.Close();
+            overlays.Clear();
             main?.Close();
             core?.Dispose();
             try { single?.ReleaseMutex(); } catch { }
@@ -146,12 +168,22 @@ namespace Kelvin
             bool show = armed && (mode == 2 || overlayForcedOn || core.GameInFocus);
             core.OverlayArmed = armed;
             core.OverlayShowing = show;
-            if (show)
-            {
-                if (overlay == null) { overlay = new OverlayWindow(); overlay.Show(); }
-                overlay.Apply(core.Last, core.S);
-            }
-            else if (overlay != null) { overlay.Close(); overlay = null; }
+            var screens = show ? OverlayScreens() : new System.Drawing.Rectangle[0];
+            while (overlays.Count > screens.Length) { overlays[overlays.Count - 1].Close(); overlays.RemoveAt(overlays.Count - 1); }
+            while (overlays.Count < screens.Length) { var o = new OverlayWindow(); o.Show(); overlays.Add(o); }
+            for (int i = 0; i < screens.Length; i++) overlays[i].Apply(core.Last, core.S, screens[i]);
+        }
+
+        /// <summary>Monitor rectangles (device pixels) the overlay goes on.</summary>
+        System.Drawing.Rectangle[] OverlayScreens()
+        {
+            var all = WinForms.Screen.AllScreens;
+            string pick = core.S.OverlayScreen ?? "";
+            if (pick == "*") return all.Select(s => s.Bounds).ToArray();
+            var named = all.FirstOrDefault(s => s.DeviceName == pick);
+            if (named != null) return new[] { named.Bounds };
+            IntPtr fg = Native.GetForegroundWindow();
+            return new[] { (fg != IntPtr.Zero ? WinForms.Screen.FromHandle(fg) : WinForms.Screen.PrimaryScreen).Bounds };
         }
 
         void ToggleOverlay()
@@ -178,22 +210,52 @@ namespace Kelvin
             hotkeys = new HwndSource(p);
             hotkeys.AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
             {
-                if (msg == 0x0312 && w.ToInt32() == HotkeyOverlay) { ToggleOverlay(); handled = true; }
-                if (msg == 0x0312 && w.ToInt32() == HotkeySave) { SaveReplay(); handled = true; }
-                if (msg == 0x0312 && w.ToInt32() == HotkeyToggle) { ToggleReplay(); handled = true; }
+                int i = w.ToInt32() - 1;
+                if (msg == 0x0312 && i >= 0 && i < HotkeyActions.All.Length) { RunAction(HotkeyActions.All[i].Id); handled = true; }
                 return IntPtr.Zero;
             });
-            Native.RegisterHotKey(hotkeys.Handle, HotkeyOverlay, 0x2 | 0x4 | 0x4000, 0x4F); // Ctrl+Shift+O, no repeat
-            RegisterReplayHotkeys();
+            // 0.1 had three fixed choices for the replay key
+            if (!core.S.Hotkeys.ContainsKey("replay.save") && core.S.ReplayHotkey > 0)
+                core.S.Hotkeys["replay.save"] = core.S.ReplayHotkey == 1 ? "Ctrl+Alt+F10" : "Alt+Shift+S";
+            RegisterHotkeys();
         }
 
-        public void RegisterReplayHotkeys()
+        /// <summary>(Re)registers every action's hotkey; remembers which ones another program owns.</summary>
+        public void RegisterHotkeys()
         {
-            Native.UnregisterHotKey(hotkeys.Handle, HotkeySave);
-            Native.UnregisterHotKey(hotkeys.Handle, HotkeyToggle);
-            var k = ReplayKeys[Math.Max(0, Math.Min(ReplayKeys.Length - 1, core.S.ReplayHotkey))];
-            ReplayHotkeyOk = Native.RegisterHotKey(hotkeys.Handle, HotkeySave, k.Mods | 0x4000, k.Vk);
-            Native.RegisterHotKey(hotkeys.Handle, HotkeyToggle, k.ToggleMods | 0x4000, k.ToggleVk);
+            HotkeyTaken.Clear();
+            for (int i = 0; i < HotkeyActions.All.Length; i++)
+            {
+                var a = HotkeyActions.All[i];
+                Native.UnregisterHotKey(hotkeys.Handle, i + 1);
+                if (!HotkeyActions.Parse(HotkeyActions.Keys(core.S, a.Id), out uint mods, out uint vk)) continue;
+                if (!Native.RegisterHotKey(hotkeys.Handle, i + 1, mods | 0x4000, vk)) HotkeyTaken.Add(a.Id);
+            }
+            UpdateTrayMenu();
+        }
+
+        public void RunAction(string id)
+        {
+            switch (id)
+            {
+                case "overlay": ToggleOverlay(); break;
+                case "replay.save": SaveReplay(); break;
+                case "replay.toggle": ToggleReplay(); break;
+                case "show": OpenMain(null); break;
+                case "mode.silent": SwitchMode(AsusAcpi.Silent); break;
+                case "mode.balanced": SwitchMode(AsusAcpi.Balanced); break;
+                case "mode.turbo": SwitchMode(AsusAcpi.Turbo); break;
+                case "mode.next":
+                    int m = core.EffectiveMode;
+                    SwitchMode(m == AsusAcpi.Silent ? AsusAcpi.Balanced : m == AsusAcpi.Balanced ? AsusAcpi.Turbo : AsusAcpi.Silent);
+                    break;
+            }
+        }
+
+        async void SwitchMode(int mode)
+        {
+            bool ok = await core.SetModeAsync(mode);
+            Toast.Show(ok ? Fmt.ModeName(mode) + " mod" : "Mod değiştirilemedi", ok ? null : "ASUS sürücüsü yanıt vermedi", error: !ok);
         }
 
         // ---------- instant replay ----------
@@ -223,7 +285,9 @@ namespace Kelvin
             core.S.ReplayOn = !core.S.ReplayOn;
             core.S.Save();
             core.ApplyReplay();
-            Toast.Show(core.S.ReplayOn ? "Anlık tekrar açık" : "Anlık tekrar kapalı", core.S.ReplayOn ? $"Son {Rec.Replay.Fmt(core.S.ReplaySeconds)} tutulur. {ReplayKeys[core.S.ReplayHotkey].Label} ile kaydet." : null);
+            string key = HotkeyActions.Keys(core.S, "replay.save");
+            Toast.Show(core.S.ReplayOn ? "Anlık tekrar açık" : "Anlık tekrar kapalı",
+                core.S.ReplayOn ? $"Son {Rec.Replay.Fmt(core.S.ReplaySeconds)} tutulur." + (key.Length > 0 ? $" {key} ile kaydet." : "") : null);
         }
 
         // ---------- tray ----------
@@ -236,21 +300,27 @@ namespace Kelvin
                 icon = new System.Drawing.Icon(st, WinForms.SystemInformation.SmallIconSize);
 
             var menu = new WinForms.ContextMenuStrip { Renderer = new DarkRenderer(), ShowImageMargin = false, Font = new System.Drawing.Font("Segoe UI", 9.5f) };
-            menu.Items.Add("Kelvin'i aç", null, (s, e) => OpenMain(null));
-            menu.Items.Add(new WinForms.ToolStripSeparator());
-            trSilent = new WinForms.ToolStripMenuItem("Sessiz", null, (s, e) => core.SetModeAsync(AsusAcpi.Silent));
-            trBalanced = new WinForms.ToolStripMenuItem("Dengeli", null, (s, e) => core.SetModeAsync(AsusAcpi.Balanced));
-            trTurbo = new WinForms.ToolStripMenuItem("Turbo", null, (s, e) => core.SetModeAsync(AsusAcpi.Turbo));
-            menu.Items.AddRange(new WinForms.ToolStripItem[] { trSilent, trBalanced, trTurbo });
-            menu.Items.Add(new WinForms.ToolStripSeparator());
-            menu.Items.Add("Göstergeyi aç/kapat   Ctrl+Shift+O", null, (s, e) => ToggleOverlay());
-            menu.Items.Add("Anlık tekrarı kaydet", null, (s, e) => SaveReplay());
-            menu.Items.Add("Anlık tekrar aç/kapat", null, (s, e) => ToggleReplay());
-            menu.Items.Add(new WinForms.ToolStripSeparator());
-            menu.Items.Add("Çıkış", null, (s, e) => ExitApp());
+            BuildTrayMenu(menu);
 
             tray = new WinForms.NotifyIcon { Icon = icon, Text = "Kelvin", ContextMenuStrip = menu, Visible = true };
             tray.MouseClick += (s, e) => { if (e.Button == WinForms.MouseButtons.Left) OpenMain(null); };
+            UpdateTrayMenu();
+        }
+
+        void BuildTrayMenu(WinForms.ContextMenuStrip menu)
+        {
+            menu.Items.Add(L.T("Kelvin'i aç"), null, (s, e) => OpenMain(null));
+            menu.Items.Add(new WinForms.ToolStripSeparator());
+            trSilent = new WinForms.ToolStripMenuItem("", null, (s, e) => SwitchMode(AsusAcpi.Silent)) { Enabled = core.IsAsus };
+            trBalanced = new WinForms.ToolStripMenuItem("", null, (s, e) => SwitchMode(AsusAcpi.Balanced)) { Enabled = core.IsAsus };
+            trTurbo = new WinForms.ToolStripMenuItem("", null, (s, e) => SwitchMode(AsusAcpi.Turbo)) { Enabled = core.IsAsus };
+            menu.Items.AddRange(new WinForms.ToolStripItem[] { trSilent, trBalanced, trTurbo });
+            menu.Items.Add(new WinForms.ToolStripSeparator());
+            menu.Items.Add(L.T("Göstergeyi aç/kapat"), null, (s, e) => ToggleOverlay());
+            menu.Items.Add(L.T("Anlık tekrarı kaydet"), null, (s, e) => SaveReplay());
+            menu.Items.Add(L.T("Anlık tekrar aç/kapat"), null, (s, e) => ToggleReplay());
+            menu.Items.Add(new WinForms.ToolStripSeparator());
+            menu.Items.Add(L.T("Çıkış"), null, (s, e) => ExitApp());
             UpdateTrayMenu();
         }
 
@@ -261,9 +331,9 @@ namespace Kelvin
             trSilent.Checked = m == AsusAcpi.Silent;
             trBalanced.Checked = m == AsusAcpi.Balanced;
             trTurbo.Checked = m == AsusAcpi.Turbo;
-            trSilent.Text = (trSilent.Checked ? "● " : "    ") + "Sessiz";
-            trBalanced.Text = (trBalanced.Checked ? "● " : "    ") + "Dengeli";
-            trTurbo.Text = (trTurbo.Checked ? "● " : "    ") + "Turbo";
+            trSilent.Text = (trSilent.Checked ? "● " : "    ") + Fmt.ModeName(AsusAcpi.Silent);
+            trBalanced.Text = (trBalanced.Checked ? "● " : "    ") + Fmt.ModeName(AsusAcpi.Balanced);
+            trTurbo.Text = (trTurbo.Checked ? "● " : "    ") + Fmt.ModeName(AsusAcpi.Turbo);
         }
 
         sealed class DarkRenderer : WinForms.ToolStripProfessionalRenderer

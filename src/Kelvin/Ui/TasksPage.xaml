@@ -4,8 +4,13 @@
     <UserControl.Resources>
         <DataTemplate x:Key="CpuCell"><TextBlock Text="{Binding Cpu}" Style="{StaticResource Num}" HorizontalAlignment="Right" Foreground="{Binding CpuBrush}"/></DataTemplate>
         <DataTemplate x:Key="MemCell"><TextBlock Text="{Binding Mem}" Style="{StaticResource Num}" HorizontalAlignment="Right"/></DataTemplate>
-        <DataTemplate x:Key="PidCell"><TextBlock Text="{Binding Info}" Style="{StaticResource Num}" Foreground="{StaticResource Text3}" HorizontalAlignment="Right"/></DataTemplate>
-        <DataTemplate x:Key="NameCell"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate>
+        <DataTemplate x:Key="PidCell"><TextBlock Text="{Binding Info}" Style="{StaticResource Num}" Foreground="{DynamicResource Text3}" HorizontalAlignment="Right"/></DataTemplate>
+        <DataTemplate x:Key="NameCell">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
     <Grid Margin="28,0,28,24">
         <Grid.RowDefinitions>
@@ -15,15 +20,15 @@
         </Grid.RowDefinitions>
         <DockPanel Margin="0,0,0,12">
             <CheckBox x:Name="Group" DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="True" Content="Aynı adları birleştir" Click="Group_Click" Margin="16,0,0,0"/>
-            <TextBlock x:Name="Summary" DockPanel.Dock="Right" Style="{StaticResource Num}" Foreground="{StaticResource Text2}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            <TextBlock x:Name="Summary" DockPanel.Dock="Right" Style="{StaticResource Num}" Foreground="{DynamicResource Text2}" VerticalAlignment="Center" Margin="16,0,0,0"/>
             <Grid>
                 <TextBox x:Name="Search" Style="{StaticResource Field}" TextChanged="Search_TextChanged" AutomationProperties.Name="Süreç ara" MaxWidth="320" HorizontalAlignment="Left" Width="320"/>
-                <TextBlock x:Name="SearchHint" Text="Ara…" Foreground="{StaticResource Text3}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                <TextBlock x:Name="SearchHint" Text="Ara…" Foreground="{DynamicResource Text3}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,0,0"/>
             </Grid>
         </DockPanel>
 
         <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
-            <ListView x:Name="List" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text}"
+            <ListView x:Name="List" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text}"
                       ItemContainerStyle="{StaticResource Row}" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                       GridViewColumnHeader.Click="Header_Click" SelectionChanged="List_SelectionChanged" KeyDown="List_KeyDown">
@@ -43,7 +48,8 @@
             <StackPanel Orientation="Horizontal">
                 <Button x:Name="Kill" Style="{StaticResource Danger}" Content="Görevi sonlandır" Click="Kill_Click" IsEnabled="False" Margin="0,0,8,0" ToolTip="Delete"/>
                 <Button x:Name="Prio" Style="{StaticResource Btn}" Content="Öncelik" Click="Prio_Click" IsEnabled="False" Margin="0,0,8,0"/>
-                <Button x:Name="Locate" Style="{StaticResource Btn}" Content="Dosya konumunu aç" Click="Locate_Click" IsEnabled="False"/>
+                <Button x:Name="Locate" Style="{StaticResource Btn}" Content="Dosya konumunu aç" Click="Locate_Click" IsEnabled="False" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource Btn}" Content="Görev Yöneticisi" Click="TaskMgr_Click"/>
             </StackPanel>
         </DockPanel>
     </Grid>

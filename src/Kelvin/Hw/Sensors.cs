@@ -84,7 +84,18 @@ namespace Kelvin.Hw
             perfIdx = pdh.Add(@"\Processor Information(_Total)\% Processor Performance");
             freqIdx = pdh.Add(@"\Processor Information(_Total)\Processor Frequency");
             var zones = new System.Collections.Generic.List<int>();
-            foreach (var path in Pdh.Expand(@"\Thermal Zone Information(*)\High Precision Temperature"))
+            var paths = Pdh.Expand(@"\Thermal Zone Information(*)\High Precision Temperature");
+            if (paths.Count == 0)
+            {
+                // the wildcard is resolved with localized names; build English paths from the instance list instead
+                try
+                {
+                    foreach (var inst in new System.Diagnostics.PerformanceCounterCategory("Thermal Zone Information").GetInstanceNames())
+                        paths.Add($@"\Thermal Zone Information({inst})\High Precision Temperature");
+                }
+                catch { }
+            }
+            foreach (var path in paths)
             {
                 int i = pdh.Add(path);
                 if (i >= 0) zones.Add(i);
@@ -98,6 +109,12 @@ namespace Kelvin.Hw
         public void EnsureGpu()
         {
             lock (gpuGate) if (Nvml == null) Nvml = new Nvml();
+        }
+
+        /// <summary>Drops NVML so the next read loads it fresh (after a driver update).</summary>
+        public void ResetGpu()
+        {
+            lock (gpuGate) { Nvml?.Shutdown(); Nvml = null; }
         }
 
         /// <param name="withGpu">NVML calls can wake a sleeping dGPU, so only ask when someone is looking.</param>

@@ -87,28 +87,52 @@ namespace Kelvin.Sys
     /// </summary>
     public static class AsusServices
     {
-        public static readonly string[] Names =
+        static readonly (string Name, string Desc)[] Known =
         {
-            "ArmouryCrateService", "AsusAppService", "ASUSSoftwareManager", "ASUSSwitch", "ASUSSystemAnalysis",
-            "ASUSSystemDiagnosis", "AsusCertService", "ASUSOptimization", "ROG Live Service", "ASUSLinkNear", "ASUSLinkRemote",
-            "AsusUpdateCheck", "ArmouryCrateControlInterface",
+            ("ArmouryCrateService", "Armoury Crate'in ana servisi: modlar, ışıklar, güncellemeler"),
+            ("ArmouryCrateControlInterface", "Armoury Crate kontrol arayüzü"),
+            ("ROG Live Service", "ROG duyuruları, canlı içerik ve indirmeler"),
+            ("AsusAppService", "ASUS uygulamalarının ortak arka planı"),
+            ("AsusCertService", "ASUS uygulamalarının sertifika kontrolü"),
+            ("ASUSSoftwareManager", "ASUS yazılımlarını indirip günceller"),
+            ("AsusUpdateCheck", "Güncelleme kontrolü"),
+            ("ASUSSwitch", "ASUS cihazlar arası geçiş"),
+            ("ASUSSystemAnalysis", "MyASUS için sistem bilgisi toplar"),
+            ("ASUSSystemDiagnosis", "MyASUS sistem tanılama"),
+            ("ASUSLinkNear", "Telefon bağlantısı (yakın)"),
+            ("ASUSLinkRemote", "Telefon bağlantısı (uzak)"),
+            ("ASUSOptimization", "Fn tuşları, parlaklık ve klavye ışığı tuşları"),
         };
 
-        public static int Running()
+        public static readonly string[] Names = Known.Select(k => k.Name).ToArray();
+
+        public sealed class Service { public string Name, Display, Desc; public bool Running, Manual; }
+
+        /// <summary>The ASUS services installed on this PC, with their state.</summary>
+        public static System.Collections.Generic.List<Service> List()
         {
-            int n = 0;
+            var list = new System.Collections.Generic.List<Service>();
             foreach (var s in ServiceController.GetServices())
                 using (s)
-                    if (Names.Contains(s.ServiceName, StringComparer.OrdinalIgnoreCase) && s.Status == ServiceControllerStatus.Running) n++;
-            return n;
+                {
+                    var k = Known.FirstOrDefault(x => string.Equals(x.Name, s.ServiceName, StringComparison.OrdinalIgnoreCase));
+                    if (k.Name == null) continue;
+                    ServiceStartMode mode = ServiceStartMode.Automatic;
+                    try { mode = s.StartType; } catch { }
+                    list.Add(new Service { Name = k.Name, Display = s.DisplayName, Desc = k.Desc, Running = s.Status == ServiceControllerStatus.Running, Manual = mode == ServiceStartMode.Manual });
+                }
+            return list.OrderByDescending(x => x.Running).ThenBy(x => x.Display).ToList();
         }
 
+        public static int Running() => List().Count(x => x.Running);
+
         /// <summary>Runs elevated through one UAC prompt: stop + manual, or back to automatic + start.</summary>
-        public static bool Toggle(bool disable)
+        public static bool Toggle(bool disable, bool keepFnKeys = true)
         {
             var sb = new System.Text.StringBuilder();
             foreach (var n in Names)
             {
+                if (disable && keepFnKeys && n == "ASUSOptimization") continue;
                 if (disable) sb.Append($"sc.exe stop \"{n}\" & sc.exe config \"{n}\" start= demand & ");
                 else sb.Append($"sc.exe config \"{n}\" start= auto & sc.exe start \"{n}\" & ");
             }
